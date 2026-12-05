@@ -134,7 +134,7 @@ nav.tabs a.on{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
       <div class="hg" id="hgh"></div>
     </div>
     <div class="tools" id="tools"></div>
-    <p class="note" style="margin:-4px 0 10px">先在上面選一種（例如「數學課」），再點格子。22:00–06:00 固定是睡覺；週一到週五 8:00–17:00 預設是「在校」，可以一節一節點成科目。吃飯、洗澡都算「休息」。</p>
+    <p class="note" style="margin:-4px 0 10px">先選一種，再點格子。22:00–06:00 固定睡覺；平日 8:00–17:00 預設在校，可以點成科目。</p>
     <div class="hg" id="hg"></div>
   </div>
   <div class="card">
@@ -407,7 +407,7 @@ function defWeek(){const w=[];for(let d=0;d<7;d++)for(let h=0;h<24;h++){let c=''
  else if(d<5){if(h===6)c='sl';else if(h===7||h===17)c='go';else if(h>=8&&h<=16)c='sc';else if(h===18||h===21)c='rs'}
  else{if(h<9)c='sl';else if([9,12,13,16,18,19,21].includes(h))c='rs'}
  w.push(c)}return w}
-const MIG={me:'rs',wa:'rs',hw:''};
+const MIG={me:'rs',wa:'rs',hw:'',ot:'rs','c其他':'sc','k其他':'rs'};
 const KEY='cap116-plan-v1';
 const DEF=n=>({name:n||'考生1',start:TODAY<START?START:TODAY,
  wk:defWeek(),ratio:.8,cny:0,
@@ -428,8 +428,8 @@ const UI={edit:false,del:false,ph:null,brush:'c國文',kSub:'數學',drag:false,
 
 /* ===================== 分頁 1：一週 168 格 ===================== */
 const DN=['一','二','三','四','五','六','日'];
-const BR=[['','空白'],['rs','休息・吃飯・洗澡'],['sl','睡覺'],['go','通勤'],['ot','其他'],['sc','在校'],['c國文','國文課'],['c英語','英語課'],['c數學','數學課'],['c社會','社會課'],['c自然','自然課'],['c其他','其他課']];
-const KC={sl:['#5c6bc0','#fff','睡覺'],go:['#a58bc4','#10131c','通勤'],rs:['#6fb3a2','#10131c','休息','休息（吃飯、洗澡也算）'],ot:['#9aa0aa','#10131c','其他'],sc:['#5f6b85','#fff','在校']};
+const BR=[['','空白'],['rs','休息'],['sl','睡覺'],['go','通勤'],['sc','在校'],['c國文','國文課'],['c英語','英語課'],['c數學','數學課'],['c社會','社會課'],['c自然','自然課']];
+const KC={sl:['#5c6bc0','#fff','睡覺'],go:['#a58bc4','#10131c','通勤'],rs:['#6fb3a2','#10131c','休息'],sc:['#5f6b85','#fff','在校']};
 const PAT='background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.28) 0 3px,transparent 3px 7px);';
 function kInfo(k){if(!k)return{bg:'transparent',fg:'var(--dim)',lab:'',name:'空白（可讀書）'};
  if(KC[k])return{bg:KC[k][0],fg:KC[k][1],lab:KC[k][2],name:KC[k][3]||KC[k][2]};
@@ -446,23 +446,23 @@ function TW(p){const F=[],cnt={},cBy={},clsBy={};
  return{F,n,hol,free,cnt,cBy,clsBy,cram,cls,week:sum(n),wdAvg:sum(n.slice(0,5))/5,weAvg:(n[5]+n[6])/2}}
 function renderBrushes(){const kk='k'+UI.kSub;
  $('brs').innerHTML=BR.map(([k,n])=>`<button class="br${UI.brush===k?' on':''}" data-a="brush" data-v="${k}" aria-pressed="${UI.brush===k}"><i style="${swSt(k)}"></i>${n}</button>`).join('')+
-  `<span class="br brk${UI.brush[0]==='k'?' on':''}"><button data-a="brush" data-v="k" aria-pressed="${UI.brush[0]==='k'}"><i style="${swSt(kk)}"></i>補習</button><select data-i="ksub" aria-label="補習科目">${[...SUBS,'其他'].map(s=>`<option${UI.kSub===s?' selected':''}>${s}</option>`).join('')}</select></span>`;
+  `<span class="br brk${UI.brush[0]==='k'?' on':''}"><button data-a="brush" data-v="k" aria-pressed="${UI.brush[0]==='k'}"><i style="${swSt(kk)}"></i>補習</button><select data-i="ksub" aria-label="補習科目">${SUBS.map(s=>`<option${UI.kSub===s?' selected':''}>${s}</option>`).join('')}</select></span>`;
  $('cur').innerHTML=`現在要塗：<b>${kInfo(UI.brush).name}</b>｜${UI.drag?'按住拖曳連續塗（畫面暫停捲動）':'同一格再點一次＝變回空白'}`}
 function renderGrid(){const p=P();renderBrushes();
  $('hgh').innerHTML='<div></div>'+DN.map(d=>`<div class="dh">${d}</div>`).join('');
  let h='<div class="hl">22–06</div><div class="night">睡覺（22:00–06:00 固定 8 小時）</div>';for(let r=H0;r<H1;r++){if(r===8||r===17)h+='<div class="hr"></div>';h+=`<div class="hl">${pad(r)}:00</div>`;for(let d=0;d<7;d++){const k=p.wk[d*24+r]||'';h+=`<div class="hc${k?'':' f'}" data-c="${d*24+r}" style="${cellSt(k)}">${kInfo(k).lab}</div>`}}
  const g=$('hg');g.innerHTML=h;g.classList.toggle('drag',UI.drag);
- $('tools').innerHTML=`<button class="btn${UI.drag?' on':''}" data-a="drag">拖曳連續塗${UI.drag?'：開':''}</button><button class="btn" data-a="cpy" data-v="wd">週一 → 複製到週二～五</button><button class="btn" data-a="cpy" data-v="we">週六 → 複製到週日</button><button class="btn" data-a="rstWk">${UI.rst?'確定恢復預設？再按一次':'恢復預設'}</button>`}
+ $('tools').innerHTML=`<button class="btn${UI.drag?' on':''}" data-a="drag">拖曳連續塗${UI.drag?'：開':''}</button><button class="btn" data-a="rstWk">${UI.rst?'確定恢復預設？再按一次':'恢復預設'}</button>`}
 function setCell(i,k){const p=P();if(p.wk[i]===k)return;p.wk[i]=k;const c=document.querySelector(`.hc[data-c="${i}"]`);if(c){c.className='hc'+(k?'':' f');c.setAttribute('style',cellSt(k));c.textContent=kInfo(k).lab}}
 function afterPaint(){save();renderTimeOut();renderPlan()}
 function renderTimeOut(){const p=P(),t=TW(p);
  $('wkH').textContent=t.week;
  $('wkSub').textContent=`空白 ${t.free} 小時，排 ${Math.round(p.ratio*100)}% 進計畫`;
  $('kpis').innerHTML=`<div class="kp"><b>${hm(t.wdAvg)}</b><small>平日每天</small></div><div class="kp"><b>${hm(t.weAvg)}</b><small>假日每天</small></div><div class="kp"><b>${hm(t.hol)}</b><small>寒假每天</small></div>`;
- const C=t.cnt,sch=(C.sc||0)+t.cls,G=[['sl','睡覺',C.sl||0,'#5c6bc0'],['sch','學校',sch,'#5f6b85'],['go','通勤',C.go||0,KC.go[0]],['k','補習',t.cram,'#d98b8b'],['rs','休息（吃飯、洗澡）',C.rs||0,KC.rs[0]],['ot','其他',C.ot||0,KC.ot[0]],['','空白（可讀書）',t.free,'var(--ink)']];
+ const C=t.cnt,sch=(C.sc||0)+t.cls,G=[['sl','睡覺',C.sl||0,'#5c6bc0'],['sch','學校',sch,'#5f6b85'],['go','通勤',C.go||0,KC.go[0]],['k','補習',t.cram,'#d98b8b'],['rs','休息',C.rs||0,KC.rs[0]],['','空白（可讀書）',t.free,'var(--ink)']];
  $('sbar').innerHTML=G.filter(g=>g[2]).map(g=>`<i style="flex:${g[2]};background:${g[3]}" title="${g[1]} ${g[2]} 小時"></i>`).join('');
  const cl=Object.keys(t.clsBy).map(s=>`${SH[s]||'其他'} ${t.clsBy[s]}`).join('、'),cr=Object.keys(C).filter(k=>k[0]==='k').map(k=>`${k.slice(1)} ${C[k]}`).join('、');
- $('sum').innerHTML=G.map(g=>`<div><i style="background:${g[3]}"></i><span>${g[1]}${g[0]==='sch'&&sch?`<small>${cl?'已標科目：'+cl:'還沒標科目，可以用「國文課」等把每一節點上去'}</small>`:''}${g[0]==='k'&&t.cram?`<small>${cr}（會算進那一科，自讀少排一點）</small>`:''}${g[0]==='sl'?'<small>含每晚 22:00–06:00 固定 8 小時</small>':''}${g[0]===''?`<small>排進計畫 ${t.week}、彈性 ${t.free-t.week}</small>`:''}</span><b>${g[2]} 小時</b></div>`).join('')+`<div><i></i><span class="dim">合計</span><b>${sum(G.map(g=>g[2]))} 小時</b></div>`;
+ $('sum').innerHTML=G.map(g=>`<div><i style="background:${g[3]}"></i><span>${g[1]}${g[0]==='sch'&&sch?`<small>${cl?'已標科目：'+cl:'還沒標科目'}</small>`:''}${g[0]==='k'&&t.cram?`<small>${cr}（會算進那一科，自讀少排一點）</small>`:''}${g[0]==='sl'?'<small>含每晚 22:00–06:00 固定 8 小時</small>':''}${g[0]===''?`<small>排進計畫 ${t.week}、彈性 ${t.free-t.week}</small>`:''}</span><b>${g[2]} 小時</b></div>`).join('')+`<div><i></i><span class="dim">合計</span><b>${sum(G.map(g=>g[2]))} 小時</b></div>`;
  const w=[],z=DN.filter((d,i)=>i<5&&!t.F[i].length);
  if(z.length)w.push(`週${z.join('、')}沒有空白時間，這幾天不會排讀書。`);if(!t.week)w.push('目前沒有空白時間可以排，先把一些格子留白。');
  $('twarn').innerHTML=w.map(x=>`<div class="warn">${x}</div>`).join('')+`<p class="note">寒假和連假照週六日的空白時間算；春節那 7 天${p.cny?'照一半算':'不排進度'}。</p>`;
@@ -629,7 +629,6 @@ const A={
  ratio(b){P().ratio=+b.dataset.v;changed('time')},
  brush(b){const v=b.dataset.v;UI.brush=v==='k'?'k'+UI.kSub:v;renderBrushes()},
  drag(){UI.drag=!UI.drag;renderGrid()},
- cpy(b){const p=P();if(b.dataset.v==='wd'){for(let d=1;d<5;d++)for(let h=0;h<24;h++)p.wk[d*24+h]=p.wk[h]}else for(let h=0;h<24;h++)p.wk[144+h]=p.wk[120+h];save();renderGrid();renderTimeOut();renderPlan();toast('複製好了')},
  rstWk(){if(!UI.rst){UI.rst=true;renderGrid();return}UI.rst=false;P().wk=defWeek();save();renderGrid();renderTimeOut();renderPlan();toast('已恢復預設作息')},
  ph(b){UI.ph=+b.dataset.v;renderPlan()},
  adj(b){const p=P(),s=b.dataset.s;p.adj[s]=clampN((p.adj[s]||1)*(+b.dataset.d>0?1.15:1/1.15),.3,3);save();renderPlan()},
