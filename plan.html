@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>會考讀書計畫</title>
+<style>
+/* VOICE: 給國三生和家長的計畫本：短句、口語、用數字說話，建議和統計分清楚
+   IDEA: 學生的讀書計畫本——一週 168 格時間、161 天倒數尺、一張 3A2B 目標卡
+   PICTURE: 每個分頁頂端一張主圖：一週七條 24 小時色帶／四段倒數時間軸／五科目標磚
+   COLOUR and TYPE: 延續「升學職業導覽」的深藍底與五科固定色；系統黑體，數字等寬加粗
+   LAYOUT: 手機單欄、底部三顆分頁鈕；桌機置中 780px，分頁鈕移到上方 */
+:root{--bg:#0e1018;--card:#161a26;--soft:#1d2232;--line:#262c3d;--ink:#eef1f7;--dim:#98a2b8;--acc:#5b8def;--warn:#fbbf24;--bad:#f87171;--good:#4ade80;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f3f4f8;--card:#fff;--soft:#eef0f5;--line:#dde1ea;--ink:#161a26;--dim:#5b6478;--acc:#2f63d6;--warn:#b45309;--bad:#c2410c;--good:#15803d;color-scheme:light}}
+:root[data-theme=light]{--bg:#f3f4f8;--card:#fff;--soft:#eef0f5;--line:#dde1ea;--ink:#161a26;--dim:#5b6478;--acc:#2f63d6;--warn:#b45309;--bad:#c2410c;--good:#15803d;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip;padding-bottom:84px}
+.wrap{max-width:780px;margin:0 auto;padding:0 14px}
+h1,h2,h3,h4{margin:0;line-height:1.25}
+small,.dim{color:var(--dim)}
+.num{font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:16px 0 8px}
+.tb{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tb h1{font-size:24px;font-weight:900;letter-spacing:.02em}
+.cd{font-size:14px;color:var(--dim)}.cd b{font-size:22px;color:var(--ink);font-weight:900}
+.pf{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.pc{min-height:40px;padding:6px 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
+.pc.on{border-color:var(--acc);background:var(--acc);color:#fff}
+.pc.add{border-style:dashed;color:var(--dim);font-weight:500}
+.pe{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px;border-radius:12px;background:var(--soft)}
+.pe input{flex:1 1 160px;min-height:42px;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.btn{min-height:42px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.del{color:var(--bad)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;text-decoration:none;color:var(--dim);font-size:13px;font-weight:700;line-height:1.2}
+nav.tabs a b{font-size:17px;color:inherit}
+nav.tabs a.on{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+@media (min-width:760px){body{padding-bottom:30px}nav.tabs{position:sticky;top:0;border:1px solid var(--line);border-radius:14px;margin:6px 0 4px;overflow:hidden;bottom:auto}nav.tabs a{flex-direction:row;gap:8px;min-height:50px;font-size:15px}nav.tabs a.on{box-shadow:inset 0 -3px 0 var(--acc)}}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.card>h3{font-size:18px;margin-bottom:4px}
+.card>.sub{font-size:14px;color:var(--dim);margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+</style>
+<div class="wrap">
+<header class="top">
+  <div class="tb"><h1>會考讀書計畫</h1><div class="cd" id="cd"></div></div>
+  <div class="pf" id="pf"></div>
+  <div id="pedit"></div>
+</header>
+<nav class="tabs" id="tabs">
+  <a href="#time" data-v="time"><b>1</b>每週時間</a>
+  <a href="#plan" data-v="plan"><b>2</b>161 天計畫</a>
+  <a href="#goal" data-v="goal"><b>3</b>目標與各科</a>
+</nav>
+
+<style>
+.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin:12px 0}
+.bigline{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.big{font-size:clamp(44px,12vw,64px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.bigu{font-size:16px;font-weight:700;padding-bottom:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kp{background:var(--soft);border-radius:12px;padding:8px 10px}
+.kp b{display:block;font-size:17px;line-height:1.3;font-variant-numeric:tabular-nums}
+.kp small{font-size:13px}
+.warn{border-radius:10px;padding:9px 12px;font-size:14px;margin-top:10px;background:rgba(251,191,36,.12);color:var(--warn);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:40px;min-width:56px;padding:4px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:800}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.rw{padding:11px 0;border-top:1px solid var(--line)}
+.rh{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.rh label{display:flex;align-items:center;gap:9px;font-weight:700;min-height:32px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.x{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:18px}
+.fi{min-height:40px;padding:4px 9px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.sb{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--soft)}
+.sb i{display:block;height:100%;border-right:1px solid var(--card)}
+.gcard{padding:12px 10px}
+.gcard>h3{font-size:17px;margin:2px 0 8px}
+.pal{position:sticky;top:0;z-index:6;background:var(--card);margin:0 -10px;padding:8px 10px 6px;border-bottom:1px solid var(--line)}
+.brs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.brs::-webkit-scrollbar{display:none}
+.br{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 10px;border-radius:10px;border:2px solid var(--line);background:var(--soft);font-weight:700;font-size:14px;white-space:nowrap}
+.br i{width:16px;height:16px;border-radius:4px;flex:none}
+.br.on{border-color:var(--ink);background:var(--card)}
+.brk{display:flex;align-items:center;gap:4px;padding:0 4px 0 0}
+.brk button{all:unset;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 4px 0 8px;cursor:pointer}
+.brk button:focus-visible{outline:2px solid var(--acc)}
+.brk select{min-height:32px;border-radius:7px;border:1px solid var(--line);background:var(--card);font-size:14px;padding:0 2px}
+.cur{font-size:13px;color:var(--dim);margin:6px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cur b{color:var(--ink)}
+.hg{display:grid;grid-template-columns:42px repeat(7,minmax(0,1fr));gap:2px;user-select:none;-webkit-user-select:none}
+.hg.drag{touch-action:none}
+.dh{text-align:center;font-size:13px;font-weight:800;color:var(--dim)}
+.hl{font-size:11px;color:var(--dim);display:flex;align-items:center;justify-content:flex-end;padding-right:5px;font-variant-numeric:tabular-nums}
+.hc{height:30px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;cursor:pointer;border:1px solid transparent;overflow:hidden;white-space:nowrap}
+.hc.f{border:1px dashed var(--line)}
+.hr{grid-column:1/-1;height:0;border-top:1px solid var(--line);margin:1px 0}
+.night{grid-column:2/-1;height:30px;border-radius:5px;background:#5c6bc0;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.tools .btn{font-size:14px;min-height:40px;padding:4px 10px}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.sl2 div{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.sl2 div:first-child{border-top:0}
+.sl2 i{width:12px;height:12px;border-radius:3px}
+.sl2 b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl2 small{display:block;font-size:13px}
+@media (min-width:760px){.pal{top:51px}.brs{flex-wrap:wrap;overflow:visible}}
+</style>
+<main>
+<section class="view" id="v-time">
+  <div class="hero">
+    <div class="bigline"><div class="big" id="wkH">0</div><div class="bigu">小時／週<br><small id="wkSub">排進讀書計畫</small></div></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="sb" id="sbar"></div>
+    <div id="twarn"></div>
+  </div>
+  <div class="card gcard">
+    <h3>點選一週 168 小時，每格在做什麼</h3>
+    <div class="pal">
+      <div class="brs" id="brs"></div>
+      <div class="cur" id="cur"></div>
+      <div class="hg" id="hgh"></div>
+    </div>
+    <div class="tools" id="tools"></div>
+    <p class="note" style="margin:-4px 0 10px">先在上面選一種（例如「數學課」），再點格子。22:00–06:00 固定是睡覺；週一到週五 8:00–17:00 預設是「在校」，可以一節一節點成科目。吃飯、洗澡都算「休息」。</p>
+    <div class="hg" id="hg"></div>
+  </div>
+  <div class="card">
+    <h3>一週 168 小時怎麼花</h3>
+    <div class="sub">上面點完，這裡自動加總。</div>
+    <div class="sl2" id="sum"></div>
+  </div>
+  <div class="card">
+    <h3>空白的時間，計畫要排幾成？</h3>
+    <div class="sub">沒排到的空白會變成「彈性時間」，進度落後就補在那裡。排滿 100% 的計畫通常撐不過兩週。</div>
+    <div class="chips" id="ratio"></div>
+  </div>
+</section>
+
+<style>
+.tl{position:relative;height:118px;margin:6px 4px 0}
+.tl .win{position:absolute;top:0;height:16px;border-radius:5px;background:var(--soft);font-size:12px;color:var(--dim);text-align:center;line-height:16px;white-space:nowrap;overflow:hidden}
+.tl .seg{position:absolute;top:22px;height:42px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#10131c;overflow:hidden;white-space:nowrap}
+.tl .seg.cny{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,var(--line) 6px 12px);color:var(--dim);font-size:12px}
+.tl .now{position:absolute;top:16px;height:56px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px}
+.tl .nowl{position:absolute;top:74px;transform:translateX(-50%);font-size:12px;font-weight:800;white-space:nowrap}
+.tl .tk{position:absolute;top:94px;font-size:12px;color:var(--dim);transform:translateX(-50%);white-space:nowrap}
+.tl .tk::before{content:"";position:absolute;left:50%;top:-6px;width:1px;height:5px;background:var(--line)}
+.phs{display:grid;gap:8px;margin-top:6px}
+.ph{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft);border:1.5px solid transparent;text-align:left;width:100%}
+.ph.on{border-color:var(--acc)}
+.ph i{width:12px;height:34px;border-radius:4px;background:var(--c)}
+.ph b{font-size:15px}.ph small{display:block;font-size:13px}
+.ph .h{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ph.done{opacity:.5}
+.goalline{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--dim);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td .adj{display:inline-flex;gap:3px;margin-left:4px;vertical-align:middle}
+td .adj button{width:28px;height:28px;border-radius:7px;border:1px solid var(--line);background:var(--soft);font-weight:800;padding:0}
+.bar{height:7px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:var(--c)}
+.why{font-size:13px;color:var(--dim);margin-top:10px}
+.gd .dy{display:grid;grid-template-columns:2.2em minmax(0,1fr) 4.6em;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.gd .dy:first-child{border-top:0}
+.gd .dy b{color:var(--dim);font-size:14px}
+.gd .cs{display:flex;flex-wrap:wrap;gap:4px}
+.gd .c{min-width:36px;height:40px;border-radius:7px;background:var(--c);color:#10131c;font-weight:900;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 5px;line-height:1.05}
+.gd .c small{font-size:10px;font-weight:700;opacity:.75}
+.gd .c.bf{background:transparent;color:var(--dim);border:1px dashed var(--line)}
+.gd .dy span{text-align:right;font-size:13px;color:var(--dim);white-space:nowrap}
+details.sj{border-top:1px solid var(--line)}
+details.sj:first-of-type{border-top:0}
+details.sj>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:6px 0}
+details.sj>summary::-webkit-details-marker{display:none}
+details.sj>summary b{font-size:16px}
+details.sj>summary small{font-size:13px;white-space:nowrap}
+.it{padding:9px 0 9px 22px;border-top:1px dashed var(--line)}
+.it .ln{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.it .nm{font-weight:700;font-size:15px}
+.seg3{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg3 button{min-width:52px;min-height:38px;border:0;border-left:1px solid var(--line);background:var(--card);font-size:14px;font-weight:800;color:var(--dim)}
+.seg3 button:first-child{border-left:0}
+.seg3 button.ok{background:#2fb38f;color:#fff}.seg3 button.mid{background:#e0a23a;color:#10131c}.seg3 button.no{background:#e25563;color:#fff}
+.it input.note{width:100%;margin-top:7px;min-height:38px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:15px}
+.pace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.pace div{background:var(--soft);border-radius:12px;padding:8px 12px}
+.pace b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.pace small{font-size:13px}
+.fx{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;min-height:38px}
+.fx input{width:20px;height:20px;accent-color:#2fb38f}
+.bk{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.bk button{width:44px;height:40px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);font-weight:800}
+.bk button.on{background:var(--c);border-color:var(--c);color:#10131c}
+.empty{padding:14px;border-radius:12px;background:var(--soft);color:var(--dim);font-size:14px}
+</style>
+<section class="view" id="v-plan">
+  <div class="hero">
+    <div class="bigline"><div class="big" id="dLeft">0</div><div class="bigu">天<br><small id="dSub"></small></div></div>
+    <div class="tl" id="tl"></div>
+    <div class="phs" id="phs"></div>
+  </div>
+  <div class="card" id="phCard"></div>
+  <div class="card" id="gridCard"></div>
+  <div class="card" id="units"></div>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:4px 0 12px}
+.tile{border-radius:12px;background:var(--c);color:#10131c;padding:8px 4px 7px;text-align:center}
+.tile .s{font-size:14px;font-weight:800}
+.tile .g{font-size:clamp(34px,9vw,48px);font-weight:900;line-height:1}
+.tile .n{font-size:12px;font-weight:700;opacity:.85}
+.sumline{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px}
+.sumline b{font-size:20px;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--dim);margin-top:10px}
+.gs{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:8px 10px;align-items:center;margin-top:10px}
+.gs .lab{font-weight:800;display:flex;align-items:center;gap:6px}
+.gs .row2{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.gs .row2>small{font-size:13px}
+.seg3.lv button{min-width:44px}
+.seg3.lv button.on{background:var(--acc);color:#fff}
+.mf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin-top:8px}
+.mf label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--dim);font-weight:600}
+.mf input{min-height:42px;padding:4px 9px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.mf .w2{grid-column:1/-1}
+@media (min-width:560px){.mf{grid-template-columns:repeat(4,minmax(0,1fr))}.mf .w2{grid-column:span 2}}
+.ml{margin-top:12px}
+.me{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.me .lvs{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.me .lvs span{border-radius:7px;padding:1px 7px;font-size:13px;font-weight:800;background:var(--c);color:#10131c;white-space:nowrap}
+details.sc{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:16px;margin:12px 0;padding:0 16px}
+details.sc>summary{list-style:none;cursor:pointer;padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+details.sc>summary::-webkit-details-marker{display:none}
+details.sc>summary h3{font-size:19px}
+details.sc>summary .gl{font-size:15px;font-weight:900;border-radius:8px;padding:2px 10px;background:var(--c);color:#10131c;white-space:nowrap}
+details.sc>summary .sl{grid-column:1/-1;font-size:14px;color:var(--dim)}
+details.sc>summary .sl b{color:var(--ink)}
+.sc .body{padding-bottom:16px}
+.sc h4{font-size:15px;margin:14px 0 6px}
+.sc ol{margin:0;padding-left:1.3em}.sc li{margin:4px 0}
+.need{display:grid;gap:6px}
+.need div{background:var(--soft);border-radius:10px;padding:8px 11px;font-size:15px}
+.need small{display:block;font-size:13px}
+.mix{display:grid;gap:4px;font-size:14px}
+.mix div{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.6em;gap:8px;align-items:center}
+.mix span{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+.mix .bar{margin:0}
+.mst{font-size:14px;font-weight:700;margin-top:8px;padding:8px 11px;border-radius:10px;border:1px dashed var(--line)}
+.sched{font-size:15px}.sched td{white-space:normal}
+.foot{font-size:13px;color:var(--dim);margin:20px 0}
+.foot details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:10px 0}
+.foot summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--ink);font-size:15px}
+.foot li{margin:5px 0}
+.foot a{color:var(--acc);overflow-wrap:anywhere}
+.foot textarea{width:100%;min-height:90px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,monospace;padding:8px}
+.foot .bb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+</style>
+<section class="view" id="v-goal">
+  <div class="hero" id="gHero"></div>
+  <div class="card" id="gSet"></div>
+  <div class="card" id="mock"></div>
+  <div id="subj"></div>
+  <div class="card" id="examDay"></div>
+</section>
+</main>
+
+<footer class="foot">
+  <details>
+    <summary>📎 資料出處與注意事項</summary>
+    <ul>
+      <li>會考日期 116/5/15–16：國中教育會考全國試務會公告（教育部 115/7/6 函）。</li>
+      <li>各科 A／B 需要答對幾題：心測中心 112～115 年「各科等級加標示與答對題數對照表」。每年會「等化」微調 1～2 題，這裡取近四年最嚴的當「保守線」；116 年的對照表要等考完才公布。</li>
+      <li>英語加權＝閱讀答對率×80＋聽力答對率×20；數學加權＝選擇答對率×85＋非選級分率×15（心測中心計分說明）。</li>
+      <li>嘉義區會考積分：精熟 5 分、基礎 3 分、待加強 1 分；寫作 6–5 級分 2 分、4–3 級分 1.5 分、2–1 級分 1 分（115 學年度嘉義區作業要點）。116 學年度作業要點已發到各國中，最後以簡章為準。</li>
+      <li>寒假 1/21–2/10、春節 2/4–2/10、國定假日：115 學年度學校行事曆、人事行政總處 116 年辦公日曆表。各校實際日期以學校公告為準。</li>
+      <li>單元占比（例如數學代數約六成）是補教業與現場老師對歷屆考題的事後統計，<b>不是官方配分</b>。</li>
+      <li>每週時間的預設作息（22:00–06:00 睡覺、週一到週五 8:00–17:00 在校、晚上留兩小時空白）只是範例，請照自己的作息改。</li>
+      <li><b>讀書方法、時間比重公式、考試時間分配都是建議做法，不是統計結果</b>，照孩子的實際狀況調整。3A2B 是自己設定的目標，嘉義區不公布最低錄取積分。</li>
+    </ul>
+  </details>
+  <details id="bkup">
+    <summary>💾 存檔說明・換手機備份</summary>
+    <p>資料存在<b>這支手機的這個瀏覽器</b>裡，最多 3 個人，改了就自動存。換手機、清除瀏覽資料、用無痕模式都會不見——換手機前先把下面的備份碼複製起來，到新手機貼上即可。</p>
+    <div class="bb"><button class="btn" data-a="exp">產生備份碼</button><button class="btn" data-a="copy">複製</button></div>
+    <textarea id="bkOut" readonly placeholder="按「產生備份碼」"></textarea>
+    <p style="margin-top:14px">在新手機貼上備份碼：</p>
+    <textarea id="bkIn" placeholder="把備份碼貼在這裡"></textarea>
+    <div class="bb"><button class="btn pri" data-a="imp">匯入（會取代目前所有資料）</button></div>
+  </details>
+  <p>© 2026 tako｜會考讀書計畫 v1.2｜搭配 <a href="https://newpopo123.github.io/exam/">升學職業導覽</a> 使用</p>
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ===================== 常數與資料 ===================== */
+const SUBS=['國文','英語','數學','社會','自然'];
+const SH={國文:'國',英語:'英',數學:'數',社會:'社',自然:'自'};
+const SC={國文:'#a78bfa',英語:'#38bdf8',數學:'#f59e0b',社會:'#34d399',自然:'#f87171',寫作:'#fbbf24'};
+const START='2026-12-05',EXAM='2027-05-15',EXAM2='2027-05-16';
+const CNY=['2027-02-04','2027-02-10'],WIN=['2027-01-21','2027-02-10'];
+const HOL=new Set(['2026-12-25','2027-01-01','2027-03-01','2027-04-05','2027-04-06','2027-04-30']);
+const PH=[
+ {n:'階段一',s:'一',t:'全部讀過一遍',a:START,b:'2027-02-03',c:'#5b8def',
+  g:'1～5 冊每一冊都讀過一次，邊讀邊標「會／不熟／不會」。國三下（第 6 冊）學校還沒教，先不用管。'},
+ {n:'階段二',s:'二',t:'補強不會的',a:'2027-02-11',b:'2027-04-10',c:'#e0913a',
+  g:'只打「不熟」「不會」的地方，補完就打勾。第 6 冊跟著學校進度，上完一章就來標。'},
+ {n:'總複習①',s:'①',t:'第一輪總複習',a:'2027-04-11',b:'2027-04-30',c:'#2fb38f',
+  g:'1～6 冊全部快速過一次，每科搭配歷屆試題限時寫。'},
+ {n:'總複習②',s:'②',t:'第二輪總複習',a:'2027-05-01',b:'2027-05-14',c:'#e25563',
+  g:'只看錯題本和重點筆記，不碰新題。挑一個週末照會考時刻表完整演練一次。'}
+];
+/* 近四年門檻：順序 112,113,114,115 */
+const TH={國文:{tot:42,A:[36,37,36,36],B:[18,18,18,17]},
+ 社會:{tot:54,A:[47,48,48,48],B:[21,21,21,20]},
+ 自然:{tot:50,A:[44,44,43,43],B:[19,19,18,19]},
+ 英語:{A:[90.70,90.70,90.70,90.70],B:[38.43,38.43,38.43,38.43]},
+ 數學:{A:[76.20,76.40,76.20,77.10],B:[38.80,38.10,40.60,39.00]}};
+const META={國文:'42 題・70 分鐘',英語:'閱讀 43 題 60 分鐘＋聽力 21 題 25 分鐘',數學:'選擇 25 題＋非選 2 題・80 分鐘',社會:'54 題・70 分鐘',自然:'50 題・70 分鐘',寫作:'1 題・50 分鐘・1～6 級分'};
+const MIX={國文:[['白話文閱讀',47],['文言文閱讀',30],['字音字義與詞語',11],['語文常識',12]],
+ 英語:[['閱讀・篇章題組',37],['閱讀・單題',29],['聽力・言談理解',16],['聽力・基本問答',12],['聽力・辨識句意',6]],
+ 數學:[['數與式',21],['方程式與不等式',21],['函數與圖形',17],['平面幾何',28],['統計與機率',9]],
+ 社會:[['歷史',33],['地理',33],['公民與社會',34]],
+ 自然:[['理化・化學',28],['理化・物理',27],['生物',26],['地球科學',19]]};
+const PLAN={
+ 國文:{A:['階段一：課內文言文每課做到「能自己翻譯」，順手把之、其、而、以整理成一張虛詞表。每天讀一篇課外文章，用一句話寫出主旨。',
+   '階段二：錯題分四類（白話、文言、字詞、語文常識），哪一類錯最多就先補哪一類。每週兩次題組限時練習。',
+   '總複習：第一輪寫 112～115 年歷屆全卷，照 70 分鐘計時；第二輪只翻錯字本、虛詞表和錯題本。'],
+  B:['先拿「背了就有分」的：字音字形、成語、六種常見修辭（每種記兩個例句）。',
+   '文言文只顧課內重點篇章，課外短文看懂大意就好。',
+   '閱讀題養成習慣：先看題目，再回文章找關鍵句。總複習寫 2～3 回歷屆就夠。'],
+  ex:'42 題 70 分鐘，平均一題 1 分半。字詞、常識的單題做快一點，把時間留給長題組；最後 8 分鐘檢查畫卡。',
+  exA:'要 A 最多只能錯 5 題，會的題一題都不能粗心。'},
+ 英語:{A:['1,200 個基本字彙：每天 20 個，要會拼、知道詞性。',
+   '文法考點（時態、關係代名詞、被動、比較級、連接詞、間接問句）每個寫一頁練習，錯了就重寫。',
+   '每天 10 分鐘聽力跟讀。總複習寫歷屆全卷，閱讀照 60 分鐘計時。'],
+  B:['目標是 B 就「守住」：每天 15 分鐘——10 個單字＋一篇短閱讀或一回聽力。',
+   '聽力最容易拿分，題本寫 2～3 本，聽力穩定對 13 題以上，閱讀的壓力就小很多。',
+   '省下來的時間，給要拿 A 的科目。'],
+  ex:'閱讀 60 分鐘：單題 19 題約 15 分鐘，8 篇題組約 40 分鐘，留 5 分鐘檢查；題組先看題目再回文章找。聽力 25 分鐘：每題播放前先看選項或圖片。',
+  exA:'聽力要拿滿或只錯 1 題，閱讀才有 4～5 題的空間。'},
+ 數學:{A:['階段一先補 7 年級的「數與式」「方程式」，後面的單元都建在上面。每冊把課本例題蓋住重算一次。',
+   '階段二每週寫 2 題非選擇題，寫完整過程請老師改。幾何證明練「因為…所以…」一步一步寫。',
+   '總複習寫歷屆全卷（80 分鐘計時）。錯題本上的題目要能自己重算，不是看懂就好。'],
+  B:['先把「數與式、方程式、統計（箱形圖）」的基本題拿穩，就夠 B。',
+   '非選擇題至少寫出列式或第一步，也有機會拿到級分。',
+   '難的幾何題先放掉，時間花在不會失分的地方。'],
+  ex:'80 分鐘：選擇題約 50 分鐘、非選約 20 分鐘、檢查 10 分鐘。一題卡超過 3 分鐘就先跳。非選要用黑色墨水筆。',
+  exA:'非選擇題寫得好，選擇題就能多錯 4 題——這是數學拿 A 最划算的地方。'},
+ 社會:{A:['史地公各約三分之一，每一冊三科輪流讀，不要只讀喜歡的那科。',
+   '歷史背因果不背年代；地理先練讀圖；公民用時事對照課本概念。',
+   '總複習寫歷屆全卷，錯題標出是「沒背到」還是「圖表看錯」，兩種補法不一樣。'],
+  B:['社會答對 21 題就到 B（全卷 54 題），目標 B 的話不用花太多時間。',
+   '每週一次歷屆題組練手感。圖表題超過一半，先練看圖。',
+   '省下來的時間，給要拿 A 的科目。'],
+  ex:'54 題 70 分鐘，一題不到 1 分半。圖表題先看題目再看圖。不會的也要猜——會考答錯不倒扣。',
+  exA:'要 A 最多錯 6 題，史地公三科都不能有明顯的洞。'},
+ 自然:{A:['理化合計約 27～29 題、超過一半，階段一先讀理化（8 上、8 下、9 上）：化學計量、v–t 圖、電路圖是三大主場。',
+   '階段二補地科（題數不少又常被忽略）和生物的實驗設計題，看到「變因」「對照組」要特別注意。',
+   '總複習寫歷屆全卷（70 分鐘計時）。計算錯的要重算，觀念錯的回課本找原句。'],
+  B:['生物、地科的觀念題先拿穩，這兩塊靠理解和記憶就能得分。',
+   '理化計算題挑最常考的（密度、速率、電路）練熟就好。',
+   '總複習寫 2～3 回歷屆，熟悉圖表題的問法。'],
+  ex:'70 分鐘 50 題。計算題超過 2 分鐘先跳、最後回來；看圖先看座標軸和單位。',
+  exA:'要 A 最多錯 6 題，理化計算的粗心是最大的敵人。'}
+};
+
+/* ===================== 小工具 ===================== */
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const md=s=>{const d=pd(s);return (d.getMonth()+1)+'/'+d.getDate()};
+const TODAY=ymd(new Date());
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=x=>String(Math.round(x*10)/10);
+const hm=x=>{x=Math.max(0,x);let h=Math.floor(x),m=Math.round((x-h)*12)*5;if(m===60){h++;m=0}return h?(h+' 小時'+(m?' '+m+' 分':'')):(m+' 分')};
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const r2=x=>Math.round(x*100+1e-6)/100;
+const engW=(r,l)=>r2(80*r/43+20*l/21);
+const mathW=(c,n)=>r2(85*c/25+15*n/6);
+const safe=(s,k)=>Math.max(...TH[s][k]);
+const LV={A:3,B:2,C:1},PT={A:5,B:3,C:1},WR={'5':2,'3':1.5,'1':1};
+const $=id=>document.getElementById(id);
+
+/* ===================== 存檔 ===================== */
+/* 一週 168 格：index＝天×24＋時，天 0＝週一 … 6＝週日。''＝空白（可讀書） */
+const H0=6,H1=22,isNight=h=>h<H0||h>=H1;   /* 22:00–06:00 固定睡覺，不顯示在格子裡 */
+function defWeek(){const w=[];for(let d=0;d<7;d++)for(let h=0;h<24;h++){let c='';
+ if(isNight(h))c='sl';
+ else if(d<5){if(h===6)c='sl';else if(h===7||h===17)c='go';else if(h>=8&&h<=16)c='sc';else if(h===18||h===21)c='rs'}
+ else{if(h<9)c='sl';else if([9,12,13,16,18,19,21].includes(h))c='rs'}
+ w.push(c)}return w}
+const MIG={me:'rs',wa:'rs',hw:''};
+const KEY='cap116-plan-v1';
+const DEF=n=>({name:n||'考生1',start:TODAY<START?START:TODAY,
+ wk:defWeek(),ratio:.8,cny:0,
+ goal:{國文:'A',英語:'B',數學:'A',社會:'B',自然:'A'},
+ now:{國文:'B',英語:'B',數學:'B',社會:'B',自然:'B'},
+ adj:{國文:1,英語:1,數學:1,社會:1,自然:1},
+ school:'嘉義高工 電子科',wr:'5',items:{},rev:{},mocks:[]});
+function fix(p){const d=DEF();for(const k in d)if(p[k]===undefined||p[k]===null)p[k]=d[k];
+ for(const k of ['goal','now','adj'])for(const s in d[k])if(p[k][s]===undefined)p[k][s]=d[k][s];
+ if(!Array.isArray(p.wk)||p.wk.length!==168)p.wk=defWeek();p.wk=p.wk.map((k,i)=>isNight(i%24)?'sl':(k in MIG?MIG[k]:k));delete p.rows;delete p.cls;delete p.cram;if(!Array.isArray(p.mocks))p.mocks=[];return p}
+let DB={cur:0,ps:[DEF()]},warned=false;
+try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(d&&Array.isArray(d.ps)&&d.ps.length)DB=d}}catch(e){}
+DB.ps=DB.ps.slice(0,3).map(fix);if(!(DB.cur>=0&&DB.cur<DB.ps.length))DB.cur=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){if(!warned){warned=true;toast('這個瀏覽器沒辦法存檔（可能是無痕模式），關掉就會不見')}}}
+const P=()=>DB.ps[DB.cur];
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+const UI={edit:false,del:false,ph:null,brush:'c國文',kSub:'數學',drag:false,rst:false};
+
+/* ===================== 分頁 1：一週 168 格 ===================== */
+const DN=['一','二','三','四','五','六','日'];
+const BR=[['','空白'],['rs','休息・吃飯・洗澡'],['sl','睡覺'],['go','通勤'],['ot','其他'],['sc','在校'],['c國文','國文課'],['c英語','英語課'],['c數學','數學課'],['c社會','社會課'],['c自然','自然課'],['c其他','其他課']];
+const KC={sl:['#5c6bc0','#fff','睡覺'],go:['#a58bc4','#10131c','通勤'],rs:['#6fb3a2','#10131c','休息','休息（吃飯、洗澡也算）'],ot:['#9aa0aa','#10131c','其他'],sc:['#5f6b85','#fff','在校']};
+const PAT='background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.28) 0 3px,transparent 3px 7px);';
+function kInfo(k){if(!k)return{bg:'transparent',fg:'var(--dim)',lab:'',name:'空白（可讀書）'};
+ if(KC[k])return{bg:KC[k][0],fg:KC[k][1],lab:KC[k][2],name:KC[k][3]||KC[k][2]};
+ const s=k.slice(1),col=SC[s]||'#8b95ab',sh=SH[s]||'';
+ if(k[0]==='c')return{bg:col,fg:'#10131c',lab:sh||'課',name:s==='其他'?'其他課':s+'課'};
+ return{bg:col,fg:'#10131c',lab:'補'+sh,name:'補習・'+s,pat:1}}
+const cellSt=k=>{if(!k)return '';const x=kInfo(k);return `background-color:${x.bg};${x.pat?PAT:''}color:${x.fg}`};
+const swSt=k=>{if(!k)return 'border:1.5px dashed var(--dim)';const x=kInfo(k);return `background-color:${x.bg};${x.pat?PAT:''}`};
+function TW(p){const F=[],cnt={},cBy={},clsBy={};
+ for(let d=0;d<7;d++){const f=[];for(let h=0;h<24;h++){const k=p.wk[d*24+h]||'';if(!k)f.push(h);cnt[k]=(cnt[k]||0)+1;
+  if(k[0]==='k'){const s=k.slice(1);if(SUBS.includes(s))cBy[s]=(cBy[s]||0)+1}if(k[0]==='c'){const s=k.slice(1);clsBy[s]=(clsBy[s]||0)+1}}F.push(f)}
+ const n=F.map(f=>Math.round(f.length*p.ratio)),free=sum(F.map(f=>f.length)),hol=Math.round((F[5].length+F[6].length)/2*p.ratio);
+ const cram=sum(Object.keys(cnt).filter(k=>k[0]==='k').map(k=>cnt[k])),cls=sum(Object.values(clsBy));
+ return{F,n,hol,free,cnt,cBy,clsBy,cram,cls,week:sum(n),wdAvg:sum(n.slice(0,5))/5,weAvg:(n[5]+n[6])/2}}
+function renderBrushes(){const kk='k'+UI.kSub;
+ $('brs').innerHTML=BR.map(([k,n])=>`<button class="br${UI.brush===k?' on':''}" data-a="brush" data-v="${k}" aria-pressed="${UI.brush===k}"><i style="${swSt(k)}"></i>${n}</button>`).join('')+
+  `<span class="br brk${UI.brush[0]==='k'?' on':''}"><button data-a="brush" data-v="k" aria-pressed="${UI.brush[0]==='k'}"><i style="${swSt(kk)}"></i>補習</button><select data-i="ksub" aria-label="補習科目">${[...SUBS,'其他'].map(s=>`<option${UI.kSub===s?' selected':''}>${s}</option>`).join('')}</select></span>`;
+ $('cur').innerHTML=`現在要塗：<b>${kInfo(UI.brush).name}</b>｜${UI.drag?'按住拖曳連續塗（畫面暫停捲動）':'同一格再點一次＝變回空白'}`}
+function renderGrid(){const p=P();renderBrushes();
+ $('hgh').innerHTML='<div></div>'+DN.map(d=>`<div class="dh">${d}</div>`).join('');
+ let h='<div class="hl">22–06</div><div class="night">睡覺（22:00–06:00 固定 8 小時）</div>';for(let r=H0;r<H1;r++){if(r===8||r===17)h+='<div class="hr"></div>';h+=`<div class="hl">${pad(r)}:00</div>`;for(let d=0;d<7;d++){const k=p.wk[d*24+r]||'';h+=`<div class="hc${k?'':' f'}" data-c="${d*24+r}" style="${cellSt(k)}">${kInfo(k).lab}</div>`}}
+ const g=$('hg');g.innerHTML=h;g.classList.toggle('drag',UI.drag);
+ $('tools').innerHTML=`<button class="btn${UI.drag?' on':''}" data-a="drag">拖曳連續塗${UI.drag?'：開':''}</button><button class="btn" data-a="cpy" data-v="wd">週一 → 複製到週二～五</button><button class="btn" data-a="cpy" data-v="we">週六 → 複製到週日</button><button class="btn" data-a="rstWk">${UI.rst?'確定恢復預設？再按一次':'恢復預設'}</button>`}
+function setCell(i,k){const p=P();if(p.wk[i]===k)return;p.wk[i]=k;const c=document.querySelector(`.hc[data-c="${i}"]`);if(c){c.className='hc'+(k?'':' f');c.setAttribute('style',cellSt(k));c.textContent=kInfo(k).lab}}
+function afterPaint(){save();renderTimeOut();renderPlan()}
+function renderTimeOut(){const p=P(),t=TW(p);
+ $('wkH').textContent=t.week;
+ $('wkSub').textContent=`空白 ${t.free} 小時，排 ${Math.round(p.ratio*100)}% 進計畫`;
+ $('kpis').innerHTML=`<div class="kp"><b>${hm(t.wdAvg)}</b><small>平日每天</small></div><div class="kp"><b>${hm(t.weAvg)}</b><small>假日每天</small></div><div class="kp"><b>${hm(t.hol)}</b><small>寒假每天</small></div>`;
+ const C=t.cnt,sch=(C.sc||0)+t.cls,G=[['sl','睡覺',C.sl||0,'#5c6bc0'],['sch','學校',sch,'#5f6b85'],['go','通勤',C.go||0,KC.go[0]],['k','補習',t.cram,'#d98b8b'],['rs','休息（吃飯、洗澡）',C.rs||0,KC.rs[0]],['ot','其他',C.ot||0,KC.ot[0]],['','空白（可讀書）',t.free,'var(--ink)']];
+ $('sbar').innerHTML=G.filter(g=>g[2]).map(g=>`<i style="flex:${g[2]};background:${g[3]}" title="${g[1]} ${g[2]} 小時"></i>`).join('');
+ const cl=Object.keys(t.clsBy).map(s=>`${SH[s]||'其他'} ${t.clsBy[s]}`).join('、'),cr=Object.keys(C).filter(k=>k[0]==='k').map(k=>`${k.slice(1)} ${C[k]}`).join('、');
+ $('sum').innerHTML=G.map(g=>`<div><i style="background:${g[3]}"></i><span>${g[1]}${g[0]==='sch'&&sch?`<small>${cl?'已標科目：'+cl:'還沒標科目，可以用「國文課」等把每一節點上去'}</small>`:''}${g[0]==='k'&&t.cram?`<small>${cr}（會算進那一科，自讀少排一點）</small>`:''}${g[0]==='sl'?'<small>含每晚 22:00–06:00 固定 8 小時</small>':''}${g[0]===''?`<small>排進計畫 ${t.week}、彈性 ${t.free-t.week}</small>`:''}</span><b>${g[2]} 小時</b></div>`).join('')+`<div><i></i><span class="dim">合計</span><b>${sum(G.map(g=>g[2]))} 小時</b></div>`;
+ const w=[],z=DN.filter((d,i)=>i<5&&!t.F[i].length);
+ if(z.length)w.push(`週${z.join('、')}沒有空白時間，這幾天不會排讀書。`);if(!t.week)w.push('目前沒有空白時間可以排，先把一些格子留白。');
+ $('twarn').innerHTML=w.map(x=>`<div class="warn">${x}</div>`).join('')+`<p class="note">寒假和連假照週六日的空白時間算；春節那 7 天${p.cny?'照一半算':'不排進度'}。</p>`;
+ $('ratio').innerHTML=[.7,.8,.9,1].map(v=>`<button class="chip${p.ratio===v?' on':''}" data-a="ratio" data-v="${v}">${Math.round(v*100)}%</button>`).join('')+
+  `<label class="fx" style="margin-left:6px"><input type="checkbox" data-i="cny"${p.cny?' checked':''}>春節也讀一點</label>`;
+}
+{const g=$('hg');let painting=false,last=0;
+ g.addEventListener('click',e=>{if(performance.now()-last<450)return;const c=e.target.closest('.hc');if(!c)return;const i=+c.dataset.c;setCell(i,P().wk[i]===UI.brush?'':UI.brush);afterPaint()});
+ g.addEventListener('pointerdown',e=>{if(!(UI.drag||e.pointerType==='mouse'))return;const c=e.target.closest('.hc');if(!c)return;e.preventDefault();painting=true;const i=+c.dataset.c;UI.pv=P().wk[i]===UI.brush?'':UI.brush;setCell(i,UI.pv)});
+ document.addEventListener('pointermove',e=>{if(!painting)return;const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest?el.closest('.hc'):null;if(c)setCell(+c.dataset.c,UI.pv)});
+ const end=()=>{if(painting){painting=false;last=performance.now();afterPaint()}};
+ document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);}
+
+/* ===================== 分頁 2：計畫 ===================== */
+const BOOKS=['7上','7下','8上','8下','9上','9下'];
+const ITEMS=[];SUBS.forEach(s=>{for(let b=1;b<=6;b++){if(s==='社會')['歷史','地理','公民'].forEach(f=>ITEMS.push({id:`社會-${b}-${f}`,s,b,n:`第 ${b} 冊（${BOOKS[b-1]}）${f}`}));
+ else ITEMS.push({id:`${s}-${b}`,s,b,n:`第 ${b} 冊（${BOOKS[b-1]}${s==='自然'?(b<=2?'・生物':b<=4?'・理化':''):''}）`})}});
+function dayH(s,t,p){if(s>=CNY[0]&&s<=CNY[1])return p.cny?Math.round(t.hol/2):0;if(HOL.has(s)||(s>=WIN[0]&&s<=WIN[1]))return t.hol;return t.n[(pd(s).getDay()+6)%7]}
+function phStat(ph,t,p){const a=TODAY>ph.a?TODAY:ph.a;if(a>ph.b)return{done:true,h:0,n:0};let h=0,n=0;for(let d=pd(a),e=pd(ph.b);d<=e;d=addD(d,1)){h+=dayH(ymd(d),t,p);n++}return{done:false,h,n}}
+function curPh(){for(let i=0;i<PH.length;i++)if(TODAY<=PH[i].b)return i;return 3}
+function mockVal(m,s){const n=v=>v===null||v===undefined||v===''?null:+v;
+ if(s==='英語'){const r=n(m.英閱),l=n(m.英聽);return r===null||l===null?null:engW(r,l)}
+ if(s==='數學'){const c=n(m.數選);return c===null?null:mathW(c,n(m.數非)||0)}
+ return n(m[s])}
+function lvOf(s,v){const t=TH[s];return v>=t.A[3]?'A':v>=t.B[3]?'B':'C'}
+function lastMock(p,s){const ms=[...p.mocks].sort((a,b)=>a.d<b.d?1:-1);for(const m of ms){const v=mockVal(m,s);if(v!==null)return{m,v,lv:lvOf(s,v)}}return null}
+const lvNow=(p,s)=>{const m=lastMock(p,s);return m?m.lv:p.now[s]};
+function wBase(p){const w={};SUBS.forEach(s=>{const g=p.goal[s],gap=LV[g]-LV[lvNow(p,s)];w[s]=(g==='A'?1.3:g==='B'?1:.7)*(gap>=2?1.8:gap===1?1.4:gap===0?1:.8)*(p.adj[s]||1)});return w}
+function wPh(p,i){const w=wBase(p);
+ if(i===1){let any=false;const r={};SUBS.forEach(s=>{const its=ITEMS.filter(x=>x.s===s);let L=0;its.forEach(x=>{const o=p.items[x.id];if(!o||!o.s)return;any=true;if(o.fx)return;if(o.s==='no')L+=2;else if(o.s==='mid')L+=1});r[s]=L/(2*its.length)});
+  if(any)SUBS.forEach(s=>w[s]*=(.4+2*r[s]))}
+ if(i>=2){const m=sum(SUBS.map(s=>w[s]))/5;SUBS.forEach(s=>w[s]=(w[s]+m)/2)}return w}
+function alloc(w,self,cBy){const cr=sum(SUBS.map(s=>cBy[s]||0)),tot=self+cr,sw=sum(SUBS.map(s=>w[s]))||1,o={};SUBS.forEach(s=>o[s]=Math.max(0,tot*w[s]/sw-(cBy[s]||0)));const ss=sum(SUBS.map(s=>o[s]));SUBS.forEach(s=>o[s]=ss>0?o[s]*self/ss:0);return o}
+function grid(o,t){const days=t.n,N=sum(days),tot=sum(SUBS.map(s=>o[s]));if(!N||!tot)return null;
+ const q={};let u=0;const rem=[];SUBS.forEach(s=>{const x=N*o[s]/tot;q[s]=Math.floor(x);u+=q[s];rem.push([x-q[s],s])});rem.sort((a,b)=>b[0]-a[0]);for(let i=0;u<N;i++,u++)q[rem[i%5][1]]++;
+ const left={...q},G=days.map(()=>[]),mx=Math.max(...days);
+ for(let j=0;j<mx;j++)for(let d=0;d<7;d++){if(j>=days[d])continue;const td=G[d];let best=null,bs=-1e9;
+  SUBS.forEach(s=>{if(left[s]<=0)return;let sc=left[s]/(q[s]||1)+left[s]*.01;if(td.includes(s))sc-=1;if(td[td.length-1]===s)sc-=5;if(sc>bs){bs=sc;best=s}});
+  if(best){td.push(best);left[best]--}}
+ return{q,D:G.map((a,d)=>({st:a.map((s,j)=>({s,h:t.F[d][j]})),bf:t.F[d].slice(a.length)}))}}
+function renderPlan(){const p=P(),t=TW(p),ci=curPh();if(UI.ph===null)UI.ph=ci;const pi=UI.ph,ph=PH[pi];
+ const dl=diff(TODAY,EXAM);$('dLeft').textContent=Math.max(0,dl);
+ $('dSub').textContent=dl>0?`距離會考（${md(EXAM)}–${md(EXAM2)}）`:'會考已經考完了';
+ const T0=START,T1=EXAM2,span=diff(T0,T1)+1,pos=s=>Math.min(100,Math.max(0,diff(T0,s)/span*100)),wid=(a,b)=>(diff(a,b)+1)/span*100;
+ let h=`<div class="win" style="left:${pos(WIN[0])}%;width:${wid(WIN[0],WIN[1])}%">寒假</div>`;
+ PH.forEach(x=>{h+=`<div class="seg" style="left:${pos(x.a)}%;width:calc(${wid(x.a,x.b)}% - 2px);background:${x.c}">${x.s}</div>`});
+ h+=`<div class="seg cny" style="left:${pos(CNY[0])}%;width:calc(${wid(CNY[0],CNY[1])}% - 2px)">年</div>`;
+ h+=`<div class="seg" style="left:${pos(EXAM)}%;width:${wid(EXAM,EXAM2)}%;background:var(--ink)"></div>`;
+ ['2027-01-01','2027-02-01','2027-03-01','2027-04-01','2027-05-01'].forEach(s=>h+=`<div class="tk" style="left:${pos(s)}%">${pd(s).getMonth()+1}月</div>`);
+ if(TODAY>=T0&&TODAY<=T1)h+=`<div class="now" style="left:${pos(TODAY)}%"></div><div class="nowl" style="left:${Math.min(92,Math.max(8,pos(TODAY)))}%">今天 ${md(TODAY)}</div>`;
+ $('tl').innerHTML=h;
+ $('phs').innerHTML=PH.map((x,i)=>{const st=phStat(x,t,p);return `<button class="ph${i===pi?' on':''}${st.done?' done':''}" data-a="ph" data-v="${i}" style="--c:${x.c}"><i></i><span><b>${x.n}｜${x.t}</b><small>${md(x.a)}–${md(x.b)}${st.done?'・已結束':i===ci?'・進行中':''}</small></span><span class="h">${st.done?'—':f1(st.h)+' 小時'}</span></button>`}).join('');
+ /* 階段細節 */
+ const st=phStat(ph,t,p),w=wPh(p,pi),sw=sum(SUBS.map(s=>w[s])),o=alloc(w,t.week,t.cBy),wk=t.week||1;
+ let rows=SUBS.map(s=>{const sh=w[s]/sw;return `<tr><td><span class="dot" style="--c:${SC[s]}"></span> ${s} <span class="adj"><button data-a="adj" data-s="${s}" data-d="-1" aria-label="${s}少一點">−</button><button data-a="adj" data-s="${s}" data-d="1" aria-label="${s}多一點">＋</button></span><div class="bar" style="--c:${SC[s]}"><i style="width:${Math.round(sh*100)}%"></i></div></td><td>${Math.round(sh*100)}%</td><td>${f1(o[s])}</td>${t.cram?`<td>${t.cBy[s]?f1(t.cBy[s]):'—'}</td>`:''}<td>${st.done?'—':f1(st.h*o[s]/wk)}</td></tr>`}).join('');
+ $('phCard').innerHTML=`<h3>${ph.n}：${ph.t}</h3><div class="sub">${md(ph.a)}–${md(ph.b)}${st.done?'・已結束':`・還有 ${st.n} 天、約 ${f1(st.h)} 小時可以讀`}</div>
+  <div class="goalline">🎯 ${ph.g}</div>
+  <div class="scroll"><table><thead><tr><th>科目</th><th>比重</th><th>每週</th>${t.cram?'<th>補習</th>':''}<th>整段</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="why">單位：小時。「每週」是自己讀的時間，「整段」是這個階段加起來。<br>比重怎麼來：目標 A ×1.3、目標 B ×1.0；現在比目標低一級 ×1.4、低兩級 ×1.8、已經達標 ×0.8${pi===1?'；階段二再乘上「不熟／不會」標得多不多':''}${pi>=2?'；總複習把各科拉近一點，每科都要過':''}。覺得不對就按 −／＋ 調整。補習時數會先扣掉，所以有補習的科目自讀會少一點。寫作每兩週一篇（50 分鐘），從國文時間撥。</p>`;
+ /* 一週排法 */
+ const g=grid(o,t);
+ $('gridCard').innerHTML=`<h3>一週這樣排</h3><div class="sub">一格＝1 小時：讀 50 分、休息 10 分，時間就是你在分頁 1 留白的那幾格。虛線「彈」是彈性時間，進度落後就補在那裡。寒假和連假照週六日的空白排。</div>`+
+  (g?`<div class="gd">${g.D.map((x,i)=>`<div class="dy"><b>週${DN[i]}</b><div class="cs">${x.st.map(y=>`<span class="c" style="--c:${SC[y.s]}"><small>${y.h}:00</small>${SH[y.s]}</span>`).join('')}${x.bf.map(h=>`<span class="c bf"><small>${h}:00</small>彈</span>`).join('')}${!x.st.length&&!x.bf.length?'<small>沒有空白</small>':''}</div><span>${x.st.length?x.st.length+' 小時':''}</span></div>`).join('')}</div><p class="why">一週合計：${SUBS.filter(s=>g.q[s]).map(s=>`${s} ${g.q[s]} 小時`).join('、')}。同一天盡量不連續排同一科。</p>`
+   :'<div class="empty">目前沒有空白時間可以排，先到「1 每週時間」把一些格子留白。</div>');
+ renderUnits(pi,ph,st);
+}
+function seg3(id,v){return `<span class="seg3">${[['ok','會'],['mid','不熟'],['no','不會']].map(([k,l])=>`<button data-a="ist" data-id="${esc(id)}" data-v="${k}" class="${v===k?k:''}" aria-pressed="${v===k}">${l}</button>`).join('')}</span>`}
+function itemRow(p,x,showFix){const o=p.items[x.id]||{};
+ return `<div class="it"><div class="ln"><span class="nm">${esc(x.n)}</span>${seg3(x.id,o.s)}</div>${o.s==='mid'||o.s==='no'?`<input class="note" data-i="note" data-id="${esc(x.id)}" value="${esc(o.note)}" placeholder="哪裡不會？例：3-2 一元二次方程式">${showFix?`<label class="fx"><input type="checkbox" data-i="fix" data-id="${esc(x.id)}"${o.fx?' checked':''}>補強完成</label>`:''}`:''}</div>`}
+function renderUnits(pi,ph,st){const p=P(),el=$('units');
+ if(pi===0){const its=ITEMS.filter(x=>x.b<=5),done=its.filter(x=>(p.items[x.id]||{}).s).length;
+  const s0=p.start>ph.a?p.start:ph.a,tot=diff(s0,ph.b)+1,el2=Math.min(tot,Math.max(0,diff(s0,TODAY)+1)),exp=Math.round(el2/tot*100),act=Math.round(done/its.length*100);
+  const wl=Math.max(1,st.n/7);
+  el.innerHTML=`<h3>1～5 冊讀過一遍：邊讀邊標</h3><div class="sub">讀完一冊就標「會／不熟／不會」，不熟、不會的寫下是哪一章，階段二就照這張補。</div>
+   <div class="pace"><div><b>${act}%</b><small>已經讀過（${done}/${its.length}）</small></div><div><b>${st.done?100:exp}%</b><small>照時間應該要到</small></div></div>
+   ${!st.done&&exp-act>=10?`<div class="warn" style="margin:0 0 10px">落後 ${exp-act}%，這週多排一點，或把「1 每週時間」的比例調高。</div>`:''}
+   ${SUBS.map((s,k)=>{const si=its.filter(x=>x.s===s),d=si.filter(x=>(p.items[x.id]||{}).s).length,bad=si.filter(x=>['mid','no'].includes((p.items[x.id]||{}).s)).length,left=si.length-d;
+    return `<details class="sj"${k===0?' open':''}><summary style="--c:${SC[s]}"><span class="dot"></span><span><b>${s}</b> <small>${left?`還有 ${left} 項・每週約 ${f1(left/wl)} 項`:'都讀過了'}</small></span><small>${d}/${si.length}${bad?`・要補 ${bad}`:''}</small></summary>${si.map(x=>itemRow(p,x,false)).join('')}</details>`}).join('')}`;
+ }else if(pi===1){const weak=ITEMS.filter(x=>x.b<=5&&['mid','no'].includes((p.items[x.id]||{}).s)),fixd=weak.filter(x=>p.items[x.id].fx).length;
+  el.innerHTML=`<h3>要補強的清單</h3><div class="sub">從階段一標「不熟／不會」的地方自動列出來。補完就打勾，比重會跟著調。</div>
+   <div class="pace"><div><b>${fixd}/${weak.length}</b><small>已補強</small></div><div><b>${st.done?'—':Math.max(0,weak.length-fixd)?f1((weak.length-fixd)/Math.max(1,st.n/7)):0}</b><small>每週要補幾項</small></div></div>
+   ${weak.length?SUBS.map(s=>{const si=weak.filter(x=>x.s===s);if(!si.length)return '';return `<details class="sj" open><summary style="--c:${SC[s]}"><span class="dot"></span><b>${s}</b><small>${si.filter(x=>p.items[x.id].fx).length}/${si.length}</small></summary>${si.map(x=>itemRow(p,x,true)).join('')}</details>`}).join(''):'<div class="empty">還沒有標記任何「不熟／不會」。先到「階段一」把讀過的冊標起來。</div>'}
+   <h3 style="margin-top:18px">國三下（第 6 冊）</h3><div class="sub">學校上完一冊的一部分就來標，不會的一樣會進補強清單。</div>
+   ${SUBS.map(s=>`<details class="sj"><summary style="--c:${SC[s]}"><span class="dot"></span><b>${s}</b><small>第 6 冊</small></summary>${ITEMS.filter(x=>x.s===s&&x.b===6).map(x=>itemRow(p,x,true)).join('')}</details>`).join('')}`;
+ }else{const r=pi===2?1:2,keys=[];SUBS.forEach(s=>{for(let b=1;b<=6;b++)keys.push(`r${r}-${s}-${b}`)});const dn=keys.filter(k=>p.rev[k]).length;
+  el.innerHTML=`<h3>${r===1?'第一輪：1～6 冊全部過一次':'第二輪：錯題本＋重點'}</h3><div class="sub">每科複習完一冊就點一下。${r===1?'每科至少搭配 2 回歷屆全卷限時。':'這一輪只看自己的錯題和筆記，不碰新題。'}</div>
+   <div class="pace"><div><b>${dn}/${keys.length}</b><small>已完成</small></div><div><b>${st.done?'—':st.n}</b><small>這輪還剩幾天</small></div></div>
+   ${SUBS.map(s=>`<div class="rw"><div class="rh"><label><span class="dot" style="--c:${SC[s]}"></span>${s}</label><small>${[1,2,3,4,5,6].filter(b=>p.rev[`r${r}-${s}-${b}`]).length}/6</small></div><div class="bk" style="--c:${SC[s]}">${[1,2,3,4,5,6].map(b=>`<button data-a="rev" data-k="r${r}-${s}-${b}" class="${p.rev[`r${r}-${s}-${b}`]?'on':''}" aria-pressed="${!!p.rev[`r${r}-${s}-${b}`]}">${b}</button>`).join('')}</div></div>`).join('')}`;
+ }}
+
+/* ===================== 分頁 3：目標 ===================== */
+function needText(s,k){if(s==='英語'){if(k==='A')return '加權 90.70 以上：聽力 21 題全對＋閱讀 38 題，或聽力 20＋閱讀 39';return '加權 38.43 以上：聽力 13＋閱讀 14，或聽力 21 題全對＋閱讀 10'}
+ if(s==='數學'){const th=safe(s,k),c=n=>{for(let x=0;x<=25;x++)if(mathW(x,n)>=th)return x;return null};
+  return k==='A'?`加權 ${th.toFixed(2)} 以上：非選拿 5～6 級分→選擇對 ${c(5)} 題；非選 3 級分→${c(3)} 題；非選 0 分→${c(0)} 題`:`加權 ${th.toFixed(2)} 以上：非選 0 分→選擇對 ${c(0)} 題；非選 3 級分→${c(3)} 題`}
+ const th=safe(s,k),tot=TH[s].tot;return `答對 ${th} 題以上（全卷 ${tot} 題${k==='A'?`，最多錯 ${tot-th} 題`:''}）`}
+function rangeText(s,k){const a=TH[s][k],lo=Math.min(...a),hi=Math.max(...a);const u=(s==='英語'||s==='數學')?'':' 題';return lo===hi?`近四年都是 ${s==='英語'||s==='數學'?lo.toFixed(2):lo}${u}`:`近四年 ${s==='英語'||s==='數學'?lo.toFixed(2)+'～'+hi.toFixed(2):lo+'～'+hi}${u}，取最嚴的`}
+function gapText(s,lm,goal){if(!lm||goal==='C')return '';const m=lm.m,k=goal,th=safe(s,k);
+ if(lm.v>=th)return `<div class="mst" style="color:var(--good)">${esc(m.l||md(m.d))}：已經過 ${k} 的保守線 ✓</div>`;
+ let g='';if(s==='英語'){const l=+m.英聽;let r=null;for(let x=0;x<=43;x++)if(engW(x,l)>=th){r=x;break}g=r===null?`聽力要再多對幾題，光靠閱讀到不了`:`聽力維持 ${l} 題的話，閱讀要到 ${r} 題（還差 ${r-(+m.英閱)} 題）`}
+ else if(s==='數學'){const n=+m.數非||0;let c=null;for(let x=0;x<=25;x++)if(mathW(x,n)>=th){c=x;break}g=c===null?'非選要多拿幾級分':`非選維持 ${n} 級分的話，選擇要對 ${c} 題（還差 ${c-(+m.數選)} 題）`}
+ else g=`還差 ${th-lm.v} 題`;
+ return `<div class="mst">${esc(m.l||md(m.d))}：${s==='英語'||s==='數學'?'加權 '+lm.v.toFixed(2):'答對 '+lm.v+' 題'} → ${lm.lv}。離 ${k} 的保守線：${g}</div>`}
+function renderGoal(){const p=P(),gs=SUBS.map(s=>p.goal[s]),ns=SUBS.map(s=>lvNow(p,s));
+ const cnt=a=>['A','B','C'].map(l=>{const c=a.filter(x=>x===l).length;return c?c+l:''}).join('');
+ const gp=sum(gs.map(l=>PT[l])),np=sum(ns.map(l=>PT[l])),wr=WR[p.wr]||0,hasM=p.mocks.length>0;
+ $('gHero').innerHTML=`<div class="bigline" style="margin-bottom:8px"><div class="big">${cnt(gs)}</div><div class="bigu">${esc(p.school)||'目標'}<br><small>現在 ${cnt(ns)}${hasM?'（依最近一次登記）':'（自己估的）'}</small></div></div>
+  <div class="tiles">${SUBS.map(s=>{const g=p.goal[s],n=lvNow(p,s),d=LV[g]-LV[n];return `<div class="tile" style="--c:${SC[s]}"><div class="s">${s}</div><div class="g">${g}</div><div class="n">現在 ${n}${d>0?' ↑':' ✓'}</div></div>`}).join('')}</div>
+  <div class="sumline"><span>嘉義區會考積分 <b>${f1(gp+wr)}</b> / 27</span><span class="dim">五科 ${gp}＋寫作 ${wr}</span></div>
+  <p class="note">在嘉義區積分裡，A 一科 5 分、B 一科 3 分——B、B+、B++ 都是 3 分。所以目標 B 的科目只要守住，時間都給要拿 A 的科目。${esc(p.school)?esc(p.school)+'的錄取積分':'錄取積分'}嘉義區不公布，${cnt(gs)} 是自己設定的目標，不是官方門檻。</p>`;
+ const segLv=(k,s,v)=>`<span class="seg3 lv">${['A','B','C'].map(l=>`<button data-a="lv" data-k="${k}" data-s="${s}" data-v="${l}" class="${v===l?'on':''}" aria-pressed="${v===l}">${l}</button>`).join('')}</span>`;
+ $('gSet').innerHTML=`<h3>目標設定</h3><div class="sub">改這裡，分頁 2 的時間比重會跟著變。</div>
+  <label class="fx" style="font-weight:700">目標學校科別 <input class="fi" style="flex:1" data-i="school" value="${esc(p.school)}"></label>
+  <div class="gs">${SUBS.map(s=>`<div class="lab"><span class="dot" style="--c:${SC[s]}"></span>${SH[s]}</div><div class="row2"><span>目標 ${segLv('goal',s,p.goal[s])}</span><span>現在 ${hasM&&lastMock(p,s)?`<b>${lastMock(p,s).lv}</b> <small>（看最近一次登記）</small>`:segLv('now',s,p.now[s])}</span></div>`).join('')}
+  <div class="lab"><span class="dot" style="--c:${SC.寫作}"></span>寫</div><div class="row2"><select class="fi" data-i="wr" aria-label="寫作目標">${[['5','5～6 級分（2 分）'],['3','3～4 級分（1.5 分）'],['1','1～2 級分（1 分）']].map(([v,l])=>`<option value="${v}"${p.wr===v?' selected':''}>寫作目標 ${l}</option>`).join('')}</select></div></div>`;
+ /* 模擬考 */
+ const F=[['國文','國文',42],['英閱','英語閱讀',43],['英聽','英語聽力',21],['數選','數學選擇',25],['數非','數學非選（級分）',6],['社會','社會',54],['自然','自然',50],['寫作','寫作（級分）',6]];
+ const ms=[...p.mocks].map((m,i)=>[m,i]).sort((a,b)=>a[0].d<b[0].d?1:-1);
+ $('mock').innerHTML=`<h3>登記段考／模擬考</h3><div class="sub">填「答對幾題」，自動換算成會考等級（用 115 年對照表）。學校考卷難度和會考不同，換算只是參考。沒考的科目空著。</div>
+  <div class="mf"><label class="w2">名稱<input id="mL" placeholder="例：第一次模擬考"></label><label class="w2">日期<input id="mD" type="date" value="${TODAY}"></label>
+  ${F.map(([k,l,mx])=>`<label>${l}<input id="m-${k}" inputmode="numeric" placeholder="0～${mx}"></label>`).join('')}</div>
+  <button class="btn pri" style="margin-top:10px;width:100%" data-a="addMock">登記</button>
+  <div class="ml">${ms.length?ms.map(([m,i])=>{const lv=SUBS.map(s=>{const v=mockVal(m,s);return v===null?null:[s,lvOf(s,v),v]}).filter(Boolean);
+   return `<div class="me"><div><b>${esc(m.l||'未命名')}</b> <small>${md(m.d)}</small>　<b>${cnt(lv.map(x=>x[1]))}</b><div class="lvs">${lv.map(([s,l,v])=>`<span style="--c:${SC[s]}">${SH[s]} ${l}・${s==='英語'||s==='數學'?v.toFixed(1):v}</span>`).join('')}${m.寫作!=null&&m.寫作!==''?`<span style="--c:${SC.寫作}">寫 ${esc(m.寫作)} 級</span>`:''}</div></div><button class="x" data-a="delMock" data-r="${i}" aria-label="刪除這筆">×</button></div>`}).join(''):'<div class="empty">還沒有登記。考完一次就來填，這裡的「現在等級」就會自動更新。</div>'}</div>`;
+ /* 各科 */
+ $('subj').innerHTML=SUBS.map((s,k)=>{const g=p.goal[s],lm=lastMock(p,s),key=g==='A'?'A':'B',pl=PLAN[s];
+  return `<details class="sc" style="--c:${SC[s]}"${k===0?' open':''}><summary><h3>${s}</h3><span class="gl">目標 ${g}</span><span class="sl">${g==='C'?'目標 C：至少把基本題拿到':`要 ${key}：<b>${s==='英語'||s==='數學'?'加權 '+safe(s,key).toFixed(2):'答對 '+safe(s,key)+'／'+TH[s].tot+' 題'}</b>`}${lm?`　上次 ${lm.lv}`:''}</span></summary><div class="body">
+   <div class="need"><div>要 A：${needText(s,'A')}<small>${rangeText(s,'A')}</small></div><div>要 B：${needText(s,'B')}<small>${rangeText(s,'B')}</small></div></div>
+   ${gapText(s,lm,g)}
+   <h4>考什麼（占比，非官方統計）</h4><div class="mix">${MIX[s].map(([n,v])=>`<div><span style="text-align:left;color:var(--ink)">${n}</span><div class="bar" style="--c:${SC[s]}"><i style="width:${Math.round(v/Math.max(...MIX[s].map(x=>x[1]))*100)}%"></i></div><span>${v}%</span></div>`).join('')}</div>
+   <h4>讀書計畫（目標 ${key==='A'?'A':'B'}）</h4>${g==='C'?'<p class="note">目標設 C：照下面 B 的做法，至少把基本題拿到。</p>':''}<ol>${pl[key].map(x=>`<li>${x}</li>`).join('')}</ol>
+   <h4>考試計畫</h4><p style="margin:0">${pl.ex}${key==='A'?' <b>'+pl.exA+'</b>':''}</p>
+   <p class="note">${META[s]}</p></div></details>`}).join('')+
+  `<details class="sc" style="--c:${SC.寫作}"><summary><h3>寫作測驗</h3><span class="gl">${p.wr==='5'?'5～6 級':p.wr==='3'?'3～4 級':'1～2 級'}</span><span class="sl">嘉義區：6–5 級分 <b>2 分</b>、4–3 級分 <b>1.5 分</b>、2–1 級分 <b>1 分</b></span></summary><div class="body">
+   <h4>讀書計畫</h4><ol><li>每兩週寫一篇，照 50 分鐘計時，請國文老師批改。</li><li>準備 3～5 個自己的真實故事（一次挫折、一次幫助別人、一次改變想法），大部分題目都能改寫套用。</li></ol>
+   <h4>考試計畫</h4><p style="margin:0">前 3～5 分鐘先列段落大綱，最後留 5 分鐘找錯字。要用黑色墨水筆。</p><p class="note">${META.寫作}</p></div></details>`;
+ $('examDay').innerHTML=`<h3>考試計畫：考前與考試當天</h3><div class="sub">時刻依 115 年考程，116 年各節時間以簡章為準。</div>
+  <div class="scroll"><table class="sched"><thead><tr><th>節</th><th style="text-align:left">5/15（六）</th><th style="text-align:left">5/16（日）</th></tr></thead><tbody>
+  <tr><td>1</td><td style="text-align:left">08:30 社會 70 分</td><td style="text-align:left">08:30 自然 70 分</td></tr>
+  <tr><td>2</td><td style="text-align:left">10:30 數學 80 分</td><td style="text-align:left">10:30 英語閱讀 60 分</td></tr>
+  <tr><td>3</td><td style="text-align:left">13:50 國文 70 分</td><td style="text-align:left">12:05 英語聽力 25 分</td></tr>
+  <tr><td>4</td><td style="text-align:left">15:50 寫作 50 分</td><td style="text-align:left">—</td></tr></tbody></table></div>
+  <ol style="margin:12px 0 0;padding-left:1.3em"><li>第二輪總複習挑一個週末，照上面的時刻表把兩天完整演練一次，連休息時間都照排。</li>
+  <li>考前 7 天不碰新題，只看錯題本；起床時間提早到 7 點前，讓腦袋在 8:30 是醒的。</li>
+  <li>會考答錯不倒扣：每一題都要畫，不會的也要猜。</li>
+  <li>重要日期：3/4–3/6 學校集體報名、4/9 寄發准考證、6/4 公布成績。</li></ol>`;
+}
+
+/* ===================== 外框：存檔人、倒數、分頁 ===================== */
+function renderHead(){const p=P();
+ $('cd').innerHTML=diff(TODAY,EXAM)>0?`倒數 <b>${diff(TODAY,EXAM)}</b> 天`:'會考已結束';
+ $('pf').innerHTML=DB.ps.map((x,i)=>`<button class="pc${i===DB.cur?' on':''}" data-a="pick" data-v="${i}">${esc(x.name)||'未命名'}</button>`).join('')+
+  (DB.ps.length<3?`<button class="pc add" data-a="addP">＋ 新增（最多 3 人）</button>`:'')+`<button class="pc add" data-a="edit" aria-label="改名或刪除">✎ ${UI.edit?'完成':'改名'}</button>`;
+ $('pedit').innerHTML=UI.edit?`<div class="pe"><input data-i="pname" value="${esc(p.name)}" aria-label="名字" maxlength="12">${DB.ps.length>1?`<button class="btn del" data-a="delP">${UI.del?'確定刪除？再按一次':'刪除這個人'}</button>`:''}</div>`:'';
+}
+function view(){const v=(location.hash||'#time').slice(1),ok=['time','plan','goal'].includes(v)?v:'time';
+ document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+ok));
+ document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));return ok}
+function renderAll(){renderHead();renderGrid();renderTimeOut();renderPlan();renderGoal();view()}
+function changed(scope){save();if(scope==='time'){renderTimeOut();renderPlan();}else renderAll()}
+
+/* ===================== 事件 ===================== */
+const clampN=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+const A={
+ ratio(b){P().ratio=+b.dataset.v;changed('time')},
+ brush(b){const v=b.dataset.v;UI.brush=v==='k'?'k'+UI.kSub:v;renderBrushes()},
+ drag(){UI.drag=!UI.drag;renderGrid()},
+ cpy(b){const p=P();if(b.dataset.v==='wd'){for(let d=1;d<5;d++)for(let h=0;h<24;h++)p.wk[d*24+h]=p.wk[h]}else for(let h=0;h<24;h++)p.wk[144+h]=p.wk[120+h];save();renderGrid();renderTimeOut();renderPlan();toast('複製好了')},
+ rstWk(){if(!UI.rst){UI.rst=true;renderGrid();return}UI.rst=false;P().wk=defWeek();save();renderGrid();renderTimeOut();renderPlan();toast('已恢復預設作息')},
+ ph(b){UI.ph=+b.dataset.v;renderPlan()},
+ adj(b){const p=P(),s=b.dataset.s;p.adj[s]=clampN((p.adj[s]||1)*(+b.dataset.d>0?1.15:1/1.15),.3,3);save();renderPlan()},
+ ist(b){const p=P(),id=b.dataset.id,o=p.items[id]||(p.items[id]={});o.s=o.s===b.dataset.v?'':b.dataset.v;if(!o.s)o.fx=0;save();renderPlan()},
+ rev(b){const p=P(),k=b.dataset.k;p.rev[k]=p.rev[k]?0:1;save();renderPlan()},
+ lv(b){const p=P();p[b.dataset.k][b.dataset.s]=b.dataset.v;save();renderGoal();renderPlan()},
+ addMock(){const p=P(),m={d:$('mD').value||TODAY,l:$('mL').value.trim()};let any=false,bad='';
+  [['國文',42],['英閱',43],['英聽',21],['數選',25],['數非',6],['社會',54],['自然',50],['寫作',6]].forEach(([k,mx])=>{const raw=$('m-'+k).value.trim();if(raw===''){m[k]=null;return}const v=Math.round(+raw);if(!(v>=0&&v<=mx)){bad=bad||k;return}m[k]=v;any=true});
+  if(bad){toast('有一格超出題數範圍，檢查一下');return}if(!any){toast('至少填一科');return}
+  p.mocks.push(m);save();renderGoal();renderPlan();toast((m.英閱===null)!==(m.英聽===null)?'登記好了（英語要閱讀、聽力都填才換算得出等級）':'登記好了')},
+ delMock(b){P().mocks.splice(+b.dataset.r,1);save();renderGoal();renderPlan()},
+ pick(b){DB.cur=+b.dataset.v;UI.edit=false;UI.del=false;UI.ph=null;save();renderAll()},
+ addP(){if(DB.ps.length>=3)return;DB.ps.push(DEF('考生'+(DB.ps.length+1)));DB.cur=DB.ps.length-1;UI.edit=true;UI.ph=null;save();renderAll();const i=document.querySelector('[data-i=pname]');if(i){i.focus();i.select()}},
+ edit(){UI.edit=!UI.edit;UI.del=false;renderHead()},
+ delP(){if(!UI.del){UI.del=true;renderHead();return}DB.ps.splice(DB.cur,1);DB.cur=0;UI.edit=false;UI.del=false;UI.ph=null;save();renderAll();toast('已刪除')},
+ exp(){try{$('bkOut').value=btoa(unescape(encodeURIComponent(JSON.stringify(DB))))}catch(e){toast('產生失敗')}},
+ copy(){const t=$('bkOut');if(!t.value)A.exp();t.select();const ok=()=>toast('已複製，貼到記事本或傳給自己');try{navigator.clipboard.writeText(t.value).then(ok,()=>{toast('請長按上面的文字自己複製')})}catch(e){toast('請長按上面的文字自己複製')}},
+ imp(){try{const d=JSON.parse(decodeURIComponent(escape(atob($('bkIn').value.trim()))));if(!d||!Array.isArray(d.ps)||!d.ps.length)throw 0;DB={cur:0,ps:d.ps.slice(0,3).map(fix)};UI.ph=null;save();renderAll();$('bkIn').value='';toast('匯入完成')}catch(e){toast('備份碼看不懂，確認有完整貼上')}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]){e.preventDefault();A[b.dataset.a](b)}});
+document.addEventListener('input',e=>{const el=e.target,i=el.dataset.i,p=P();if(!i)return;
+ if(i==='note'){const o=p.items[el.dataset.id]||(p.items[el.dataset.id]={});o.note=el.value;save()}
+ else if(i==='school'){p.school=el.value;save()}
+ else if(i==='pname'){p.name=el.value;save();document.querySelectorAll('.pc.on').forEach(x=>x.textContent=el.value||'未命名')}});
+document.addEventListener('change',e=>{const el=e.target,i=el.dataset.i,p=P();if(!i)return;
+ if(i==='ksub'){UI.kSub=el.value;UI.brush='k'+el.value;renderBrushes()}
+ else if(i==='cny'){p.cny=el.checked?1:0;changed('time')}
+ else if(i==='fix'){const o=p.items[el.dataset.id]||(p.items[el.dataset.id]={});o.fx=el.checked?1:0;save();renderPlan()}
+ else if(i==='wr'){p.wr=el.value;save();renderGoal()}
+ else if(i==='school'){renderGoal()}});
+window.addEventListener('hashchange',()=>{view();window.scrollTo(0,0)});
+renderAll();
+}
+</script>
+</body>
+</html>
