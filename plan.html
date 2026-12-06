@@ -178,8 +178,9 @@ td .adj button{width:28px;height:28px;border-radius:7px;border:1px solid var(--l
 .gd .dy b{color:var(--dim);font-size:14px}
 .gd .cs{display:flex;flex-wrap:wrap;gap:4px}
 .gd .c{min-width:36px;height:40px;border-radius:7px;background:var(--c);color:#10131c;font-weight:900;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 5px;line-height:1.05}
-.gd .c small{font-size:10px;font-weight:700;opacity:.75}
+.gd .c small{font-size:10px;font-weight:700;opacity:.8;color:inherit}
 .gd .c.bf{background:transparent;color:var(--dim);border:1px dashed var(--line)}
+.gd .c.mi{background:transparent;color:var(--ink);border:2px solid var(--c);font-size:13px}
 .gd .dy span{text-align:right;font-size:13px;color:var(--dim);white-space:nowrap}
 details.sj{border-top:1px solid var(--line)}
 details.sj:first-of-type{border-top:0}
@@ -260,6 +261,20 @@ details.sc>summary .sl b{color:var(--ink)}
 .mix .bar{margin:0}
 .mst{font-size:14px;font-weight:700;margin-top:8px;padding:8px 11px;border-radius:10px;border:1px dashed var(--line)}
 .sched{font-size:15px}.sched td{white-space:normal}
+.eq{margin-top:12px;border:1.5px solid var(--line);border-radius:14px;padding:14px}
+.etag{display:inline-block;font-size:13px;font-weight:800;border-radius:8px;padding:2px 9px;background:#fbbf24;color:#10131c;margin-bottom:10px}
+.emat{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.75}
+.emat ul{margin:0;padding-left:1.2em}.emat li{margin:3px 0}
+.emat .ch div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.6em;gap:8px;align-items:center;margin:5px 0;font-size:14px}
+.emat .ch i{display:block;height:14px;border-radius:4px;background:#fbbf24}
+.emat .ch span{text-align:right;font-variant-numeric:tabular-nums}
+.emat .ct{font-weight:800;text-align:center;margin-bottom:6px}
+.emat svg{display:block;width:100%;height:auto;border-radius:10px}
+.wd{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.wd span{border:1.5px solid var(--line);border-radius:8px;padding:2px 10px;font-weight:800;background:var(--card)}
+.dlg p{margin:4px 0}.dlg b{display:inline-block;min-width:3em}
+.etask{margin-top:12px;font-size:16px;font-weight:700;line-height:1.6}
+.enote{margin-top:8px;font-size:13px;color:var(--dim)}
+.eq details{margin-top:8px;font-size:14px}.eq summary{cursor:pointer;font-weight:700;color:var(--acc);min-height:36px;display:flex;align-items:center}
 .foot{font-size:13px;color:var(--dim);margin:20px 0}
 .foot details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:10px 0}
 .foot summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--ink);font-size:15px}
@@ -273,6 +288,7 @@ details.sc>summary .sl b{color:var(--ink)}
   <div class="card" id="gSet"></div>
   <div class="card" id="mock"></div>
   <div id="subj"></div>
+  <div class="card" id="essay"></div>
   <div class="card" id="examDay"></div>
 </section>
 </main>
@@ -286,6 +302,7 @@ details.sc>summary .sl b{color:var(--ink)}
       <li>英語加權＝閱讀答對率×80＋聽力答對率×20；數學加權＝選擇答對率×85＋非選級分率×15（心測中心計分說明）。</li>
       <li>嘉義區會考積分：精熟 5 分、基礎 3 分、待加強 1 分；寫作 6–5 級分 2 分、4–3 級分 1.5 分、2–1 級分 1 分（115 學年度嘉義區作業要點）。116 學年度作業要點已發到各國中，最後以簡章為準。</li>
       <li>寒假 1/21–2/10、春節 2/4–2/10、國定假日：115 學年度學校行事曆、人事行政總處 116 年辦公日曆表。各校實際日期以學校公告為準。</li>
+      <li>作文出題機：題型參考 112～115 年會考寫作（影劇類型統計圖、標題設計、倉鼠圖＋6 個詞語、3 則「賦予事物新面貌」示例），題目內容是自編的練習題，圖表數字是虛構的。</li>
       <li>單元占比（例如數學代數約六成）是補教業與現場老師對歷屆考題的事後統計，<b>不是官方配分</b>。</li>
       <li>每週時間的預設作息（22:00–06:00 睡覺、週一到週五 8:00–17:00 在校、晚上留兩小時空白）只是範例，請照自己的作息改。</li>
       <li><b>讀書方法、時間比重公式、考試時間分配都是建議做法，不是統計結果</b>，照孩子的實際狀況調整。3A2B 是自己設定的目標，嘉義區不公布最低錄取積分。</li>
@@ -300,7 +317,7 @@ details.sc>summary .sl b{color:var(--ink)}
     <textarea id="bkIn" placeholder="把備份碼貼在這裡"></textarea>
     <div class="bb"><button class="btn pri" data-a="imp">匯入（會取代目前所有資料）</button></div>
   </details>
-  <p>© 2026 tako｜會考讀書計畫 v1.3｜搭配 <a href="https://newpopo123.github.io/exam/">升學職業導覽</a> 使用</p>
+  <p>© 2026 tako｜會考讀書計畫 v1.4｜搭配 <a href="https://newpopo123.github.io/exam/">升學職業導覽</a> 使用</p>
 </footer>
 </div>
 <div class="toast" id="toast"></div>
@@ -340,8 +357,8 @@ const PLAN={
  國文:{A:['課內文言文每課都能翻譯。','每天一篇課外文章，說出主旨。','總複習寫歷屆試題，計時 70 分鐘。'],
   B:['先背字音字形、成語、修辭。','文言只顧課內重點篇。','閱讀題：先看題目，再找關鍵句。'],
   ex:'一題約 1.5 分鐘。單題做快，時間留給長題組；最後 8 分鐘檢查。',exA:'最多錯 5 題，不能粗心。'},
- 英語:{A:['每天背 20 個單字。','文法考點一個一個練熟。','每天聽力 10 分鐘。'],
-  B:['每天 15 分鐘：10 個單字＋1 篇短文或聽力。','聽力最好拿分，題本寫 2～3 本。','省下的時間給要拿 A 的科目。'],
+ 英語:{A:['睡醒背單字，睡前聽英文。','文法考點一個一個練熟。','週末寫一回閱讀測驗。'],
+  B:['睡醒背 10 個單字，睡前聽 10 分鐘英文。','聽力最好拿分，題本寫 2～3 本。','省下的時間給要拿 A 的科目。'],
   ex:'閱讀：單題 15 分、題組 40 分、檢查 5 分。聽力：先看選項。',exA:'聽力最多錯 1 題。'},
  數學:{A:['先補 7 年級「數與式」「方程式」。','每週寫 2 題非選，請老師改。','錯題要能自己重算。'],
   B:['基本題拿穩：數與式、方程式、統計。','非選至少寫出列式。','難的幾何題先放掉。'],
@@ -398,7 +415,7 @@ DB.ps=DB.ps.slice(0,3).map(fix);if(!(DB.cur>=0&&DB.cur<DB.ps.length))DB.cur=0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){if(!warned){warned=true;toast('這個瀏覽器沒辦法存檔（可能是無痕模式），關掉就會不見')}}}
 const P=()=>DB.ps[DB.cur];
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
-const UI={edit:false,del:false,ph:null,brush:'c國文',kSub:'數學',drag:false,rst:false};
+const UI={eq:null,edit:false,del:false,ph:null,brush:'c國文',kSub:'數學',drag:false,rst:false};
 
 /* ===================== 分頁 1：一週 168 格 ===================== */
 const DN=['一','二','三','四','五','六','日'];
@@ -496,9 +513,14 @@ function renderPlan(){const p=P(),t=TW(p),ci=curPh();if(UI.ph===null)UI.ph=ci;co
   <div class="scroll"><table><thead><tr><th>科目</th><th>比重</th><th>每週</th>${t.cram?'<th>補習</th>':''}<th>整段</th></tr></thead><tbody>${rows}</tbody></table></div>
   <p class="why">單位：小時。目標 A、還沒達標的科目排多一點，可按 −／＋ 調。補習時數會先扣掉。</p>`;
  /* 一週排法 */
- const g=grid(o,t);
+ /* 英文不排整塊：拆成每天睡醒、睡前兩小段；國文：週一三五審題、週末一格隔週寫作文 */
+ const eMin=Math.min(30,Math.max(10,Math.round(o['英語']*60/14/5)*5)),g=grid({...o,英語:0},t);
+ if(g){let hit=null;for(const d of [6,5,0,1,2,3,4]){const y=g.D[d].st.find(y=>y.s==='國文')||(d>=5?g.D[d].st[0]:null);if(y){hit=y;break}}if(hit)hit.w=1}
+ const MI=(a,b,c)=>`<span class="c mi" style="--c:${c}"><small>${a}</small>${b}</span>`;
  $('gridCard').innerHTML=`<h3>一週這樣排</h3><div class="sub">一格 1 小時（讀 50 分、休 10 分）。「彈」＝補進度用。</div>`+
-  (g?`<div class="gd">${g.D.map((x,i)=>`<div class="dy"><b>週${DN[i]}</b><div class="cs">${x.st.map(y=>`<span class="c" style="--c:${SC[y.s]}"><small>${y.h}:00</small>${SH[y.s]}</span>`).join('')}${x.bf.map(h=>`<span class="c bf"><small>${h}:00</small>彈</span>`).join('')}${!x.st.length&&!x.bf.length?'<small>沒有空白</small>':''}</div><span>${x.st.length?x.st.length+' 小時':''}</span></div>`).join('')}</div><p class="why">一週：${SUBS.filter(s=>g.q[s]).map(s=>`${SH[s]} ${g.q[s]}`).join('、')}（小時）</p>`
+  (g?`<div class="gd">${g.D.map((x,i)=>`<div class="dy"><b>週${DN[i]}</b><div class="cs">${MI('睡醒','英 '+eMin+'分',SC.英語)}${x.st.map(y=>y.w?`<span class="c" style="--c:${SC.寫作}"><small>${y.h}:00</small>作</span>`:`<span class="c" style="--c:${SC[y.s]}"><small>${y.h}:00</small>${SH[y.s]}</span>`).join('')}${[0,2,4].includes(i)?MI('15分','審題',SC.寫作):''}${x.bf.map(h=>`<span class="c bf"><small>${h}:00</small>彈</span>`).join('')}${MI('睡前','英 '+eMin+'分',SC.英語)}</div><span>${x.st.length?x.st.length+' 小時':''}</span></div>`).join('')}</div>
+   <p class="why">一週：${SUBS.filter(s=>g.q[s]).map(s=>`${SH[s]} ${g.q[s]}`).join('、')}（小時）</p>
+   <p class="why">英文：每天睡醒、睡前各 ${eMin} 分鐘。<br>作＝隔週寫一篇作文（另一週照讀國文）。<br>審題＝到分頁 3 按「出一題」，想第一段怎麼寫。</p>`
    :'<div class="empty">沒有空白時間，先到分頁 1 留一些格子。</div>');
  renderUnits(pi,ph,st);
 }
@@ -538,6 +560,49 @@ function gapText(s,lm,goal){if(!lm||goal==='C')return '';const m=lm.m,k=goal,th=
  else if(s==='數學'){const n=+m.數非||0;let c=null;for(let x=0;x<=25;x++)if(mathW(x,n)>=th){c=x;break}g=c===null?'非選要多拿幾級分':`選擇還差 ${c-(+m.數選)} 題`}
  else g=`還差 ${th-lm.v} 題`;
  return `<div class="mst">${esc(m.l||md(m.d))}：${lm.lv}，離 ${k} ${g}</div>`}
+/* ===================== 作文出題機（自編練習題，模仿近年會考題型） ===================== */
+const PIC={
+ road:`<svg viewBox="0 0 320 180" role="img" aria-label="一個人站在岔路口"><rect width="320" height="180" fill="#dbeafe"/><circle cx="276" cy="36" r="16" fill="#fde68a"/><path d="M0 104 Q90 88 170 100 T320 96 V180 H0Z" fill="#a7d3a0"/><path d="M148 180 L178 180 L167 128 L157 128Z M157 128 L167 128 L92 103 L82 105Z M157 128 L167 128 L240 102 L230 102Z" fill="#efe3c2"/><line x1="85" y1="104" x2="85" y2="66" stroke="#475569" stroke-width="2.5"/><path d="M85 66 L108 73 L85 80Z" fill="#ef4444"/><path d="M226 104 L240 70 L254 104Z M244 104 L260 62 L276 104Z" fill="#4d7c5a"/><ellipse cx="250" cy="97" rx="40" ry="10" fill="#fff" opacity=".75"/><circle cx="163" cy="137" r="7" fill="#334155"/><rect x="158" y="145" width="10" height="14" rx="4" fill="#334155"/><path d="M160 158 L157 170 M166 158 L169 170" stroke="#334155" stroke-width="4" stroke-linecap="round"/></svg>`,
+ sprout:(()=>{let b='';for(let r=0;r<5;r++)for(let c=-1;c<5;c++){const x=c*80+(r%2?40:0);b+=`<rect x="${x+2}" y="${r*36+2}" width="76" height="32" rx="3" fill="#cbd5e1"/>`}
+  return `<svg viewBox="0 0 320 180" role="img" aria-label="磚縫裡長出一株小草"><rect width="320" height="180" fill="#94a3b8"/>${b}<path d="M250 0 L320 0 L320 70 L180 180 L140 180Z" fill="#fde68a" opacity=".35"/><path d="M158 180 L163 160 L157 145 L164 128 L160 112" stroke="#475569" stroke-width="3" fill="none"/><path d="M161 118 C160 100 164 88 168 76" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="156" cy="90" rx="12" ry="6" fill="#22c55e" transform="rotate(-30 156 90)"/><ellipse cx="178" cy="80" rx="13" ry="6" fill="#22c55e" transform="rotate(25 178 80)"/></svg>`})(),
+ table:`<svg viewBox="0 0 320 180" role="img" aria-label="一家人圍著餐桌各自看手機"><rect width="320" height="180" fill="#fef3c7"/><rect y="138" width="320" height="42" fill="#e7c9a0"/><circle cx="282" cy="38" r="17" fill="#fff" stroke="#92400e" stroke-width="3"/><path d="M282 38 V27 M282 38 L290 42" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>${[95,160,225].map(x=>`<circle cx="${x}" cy="70" r="15" fill="#334155"/><rect x="${x-19}" y="86" width="38" height="34" rx="10" fill="#475569"/><rect x="${x-7}" y="92" width="14" height="20" rx="3" fill="#93c5fd"/><ellipse cx="${x}" cy="86" rx="16" ry="7" fill="#bfdbfe" opacity=".55"/>`).join('')}<rect x="52" y="116" width="216" height="12" rx="4" fill="#92400e"/><rect x="66" y="128" width="8" height="34" fill="#92400e"/><rect x="246" y="128" width="8" height="34" fill="#92400e"/><ellipse cx="128" cy="114" rx="14" ry="4" fill="#fff"/><ellipse cx="192" cy="114" rx="14" ry="4" fill="#fff"/></svg>`,
+ relay:`<svg viewBox="0 0 320 180" role="img" aria-label="兩個跑者交接力棒"><rect width="320" height="180" fill="#e0f2fe"/><rect y="104" width="320" height="76" fill="#ef8a62"/>${[118,140,162].map(y=>`<line x1="0" y1="${y}" x2="320" y2="${y-6}" stroke="#fff" stroke-width="2.5" opacity=".85"/>`).join('')}<g stroke="#1e3a8a" stroke-width="6" stroke-linecap="round" fill="none"><path d="M108 78 L118 112 M118 112 L104 140 M118 112 L134 136 M110 88 L140 96 M110 88 L94 104"/></g><circle cx="104" cy="66" r="11" fill="#1e3a8a"/><g stroke="#be123c" stroke-width="6" stroke-linecap="round" fill="none"><path d="M196 78 L190 112 M190 112 L176 136 M190 112 L206 140 M194 90 L168 96 M194 90 L214 104"/></g><circle cx="200" cy="66" r="11" fill="#be123c"/><rect x="146" y="90" width="20" height="8" rx="3" fill="#facc15" transform="rotate(-8 156 94)"/></svg>`
+};
+const ESSAY=[
+ {k:'表',t:'國中生假日最常做的事',ch:[['滑手機、上網',41],['補習、寫作業',22],['運動',14],['睡覺',12],['和家人出門',7],['閱讀',4]],task:'請說明你從圖中看到什麼，再結合自身經驗或見聞，寫下你對「怎麼過假日」的感受或想法。',hint:'挑一個讓你有感覺的數字，說它讓你想到什麼。'},
+ {k:'表',t:'國中生最想學會的一件事',ch:[['做菜',26],['一種樂器',21],['寫程式',18],['游泳',15],['一種外語',12],['理財',8]],task:'請說明你對圖表的理解，並寫下你最想學會什麼、為什麼，打算怎麼開始。',hint:'第一段先說圖表裡你注意到的事，再帶出自己的選擇。'},
+ {k:'表',t:'國中生壓力最大的來源',ch:[['考試成績',46],['未來方向',19],['同學關係',14],['家人期待',13],['外表',8]],task:'請說明你對圖表的理解，結合自身經驗或見聞，寫下你面對壓力的感受與方法。',hint:'不用每一項都講，挑一項和你最有關的。'},
+ {k:'題',it:['震驚！他每天只做一件事，成績直接起飛','不看會後悔！老師不會告訴你的 5 個秘密','99% 的人都用錯了！你也是嗎？','最後一天！錯過再等一年'],task:'你看過類似的標題嗎？請分析它們為什麼這樣寫、想吸引誰，並寫下你的看法。',hint:'先說這些標題的共同點，再說你被吸引（或沒被吸引）的經驗。'},
+ {k:'題',it:['網紅都在用！','限量 100 組，手慢無','同學都有了，你還沒有？','買一送一，只到今天'],task:'這些文案想讓人產生什麼心情？請結合自身經驗，寫下你對「買東西」的想法。',hint:'想一次你「本來不想買，最後買了」的經驗。'},
+ {k:'題',it:['按讚破千就公布答案','分享這篇，好運會降臨','留言 +1 抽獎','你有 32 位朋友按了讚'],task:'這些貼文想要大家做什麼？請結合自身經驗或見聞，寫下你對「被看見」的感受或想法。',hint:'第一段說這些貼文在「要」什麼，第二段說你自己。'},
+ {k:'圖',pic:'road',wd:['選擇','猶豫','勇氣','後悔','方向','陪伴'],task:'請從六個詞語中選一個，結合圖片與自身經驗或見聞，寫下你的感受或想法。',hint:'選你最有故事的那個詞，第一段就說這個詞在圖裡是什麼。'},
+ {k:'圖',pic:'sprout',wd:['縫隙','等待','堅持','限制','陽光','成長'],task:'請從六個詞語中選一個，結合圖片與自身經驗或見聞，寫下你的感受或想法。',hint:'小草是誰？磚頭是什麼？想清楚再下筆。'},
+ {k:'圖',pic:'table',wd:['距離','陪伴','習慣','沉默','連結','改變'],task:'請從六個詞語中選一個，結合圖片與自身經驗或見聞，寫下你的感受或想法。',hint:'寫你家的餐桌，不要只寫圖。'},
+ {k:'圖',pic:'relay',wd:['信任','責任','交棒','團隊','失誤','默契'],task:'請從六個詞語中選一個，結合圖片與自身經驗或見聞，寫下你的感受或想法。',hint:'想一次你和別人「交接」的經驗：分組、班級比賽、家事都可以。'},
+ {k:'例',t:'一個小改變',it:['每天提早 10 分鐘出門，不再一路跑到學校','睡前把手機放在客廳，早上不再賴床','午餐換跟不同的同學坐，多認識了兩個朋友'],task:'請結合自身經驗或見聞，寫下你做過或想做的一個小改變，以及帶來的感受或想法。',hint:'寫「改變前」和「改變後」的差別。'},
+ {k:'例',t:'默默付出的人',it:['每天清晨掃落葉的社區阿伯','放學在路口指揮交通的志工','每節下課默默擦黑板的同學'],task:'請寫下你注意到的一位默默付出的人，以及你的感受或想法。',hint:'不要寫示例裡的人，寫你自己看過的。'},
+ {k:'例',t:'想留下來的東西',it:['阿嬤教的滷肉配方','學長姊留下的筆記','老街上重新油漆的招牌'],task:'請寫下一樣你想留下或傳下去的東西，以及原因與感受。',hint:'東西本身不重要，重點是它代表什麼。'},
+ {k:'例',t:'慢下來',it:['走路上學，發現路邊開了一排花','和家人吃飯時不看手機','考完試沒有馬上對答案'],task:'請寫下一次你「慢下來」的經驗，以及你的發現或想法。',hint:'寫「平常很快」和「那一次很慢」的對比。'},
+ {k:'文',p:'籃球隊的阿哲每天放學多投一百球。比賽那天，他只投進一球——卻是最後一秒的那一球。',task:'這段文字讓你想到什麼？請結合自身經驗或見聞，寫下你對「練習」的感受或想法。',hint:'你有沒有「練很久，只用到一次」的經驗？'},
+ {k:'文',p:'有人說：「獨處，是和自己說話的時間。」也有人說：「一個人，好寂寞。」',task:'你比較同意哪一句？請結合自身經驗，寫下你對「獨處」的看法。',hint:'兩句都同意也可以，說清楚什麼時候是哪一種。'},
+ {k:'文',p:'現在打開手機，AI 幾秒就能寫好一篇心得。小美說：「那我還要學寫作做什麼？」',task:'你會怎麼回答小美？請結合自身經驗或見聞，寫下你的想法。',hint:'第一段直接回答小美，後面用例子說服她。'},
+ {k:'話',d:[['小安','分組報告我都自己做完，比較快，也不會被拖累。'],['小凱','可是老師要的是「一起做」啊。']],task:'你比較認同誰？請結合自身經驗，寫下你對「合作」的看法。',hint:'選一邊站，再承認另一邊也有道理。'},
+ {k:'話',d:[['媽媽','你今天滑手機幾個小時了？'],['我','我在查資料，也在跟同學討論作業！']],task:'請結合自身經驗，寫下你對「手機和我」的感受或想法。',hint:'誠實寫，老師看得出來。'},
+ {k:'話',d:[['阿凱','輸了就是輸了，有什麼好說的。'],['小芸','可是這次輸，我學到的比贏還多。']],task:'請結合自身經驗或見聞，寫下你對「輸」的感受或想法。',hint:'寫一次你輸掉的經驗，以及後來的改變。'}
+];
+const EK={表:'圖表題（像 112 年）',題:'標題題（像 113 年）',圖:'圖片＋詞語（像 114 年）',例:'示例題（像 115 年）',文:'短文題',話:'對話題'};
+function renderEssay(){const e=UI.eq==null?null:ESSAY[UI.eq];let m='';
+ if(e){if(e.k==='表'){const mx=Math.max(...e.ch.map(x=>x[1]));m=`<div class="ct">${e.t}（%）</div><div class="ch">${e.ch.map(([a,v])=>`<div><span style="text-align:left">${a}</span><i style="width:${Math.round(v/mx*100)}%"></i><span>${v}</span></div>`).join('')}</div><div class="enote">練習用資料，不是真的統計。</div>`}
+  else if(e.k==='題')m=`<ul>${e.it.map(x=>`<li>「${x}」</li>`).join('')}</ul>`;
+  else if(e.k==='圖')m=`${PIC[e.pic]}<div class="wd">${e.wd.map(x=>`<span>${x}</span>`).join('')}</div>`;
+  else if(e.k==='例')m=`<div class="ct">${e.t}</div><ul>${e.it.map((x,i)=>`<li>示例${'一二三'[i]}：${x}</li>`).join('')}</ul>`;
+  else if(e.k==='文')m=e.p;
+  else m=`<div class="dlg">${e.d.map(([a,b])=>`<p><b>${a}：</b>${b}</p>`).join('')}</div>`}
+ $('essay').innerHTML=`<h3>作文出題機</h3><div class="sub">每週審題 3 次，每 2 週寫一篇。</div>
+  <button class="btn pri" style="width:100%;min-height:48px;font-size:17px" data-a="essay">${e?'換一題':'出一題'}</button>
+  ${e?`<div class="eq"><span class="etag">${EK[e.k]}</span><div class="emat">${m}</div><div class="etask">${e.task}</div><div class="enote">※ 不必訂題目　※ 不可使用詩歌體</div>
+  <details><summary>破題提示</summary>${e.hint}</details></div>`:''}
+  <p class="note">審題 3 步：① 圈出要寫什麼　② 想第一段怎麼破題　③ 想兩個例子</p>`}
 function renderGoal(){const p=P(),gs=SUBS.map(s=>p.goal[s]),ns=SUBS.map(s=>lvNow(p,s));
  const cnt=a=>['A','B','C'].map(l=>{const c=a.filter(x=>x===l).length;return c?c+l:''}).join('');
  const gp=sum(gs.map(l=>PT[l])),np=sum(ns.map(l=>PT[l])),wr=WR[p.wr]||0,hasM=p.mocks.length>0;
@@ -569,8 +634,10 @@ function renderGoal(){const p=P(),gs=SUBS.map(s=>p.goal[s]),ns=SUBS.map(s=>lvNow
    <h4>考試計畫</h4><p style="margin:0">${pl.ex}${key==='A'?' <b>'+pl.exA+'</b>':''}</p>
    <p class="note">${META[s]}</p></div></details>`}).join('')+
   `<details class="sc" style="--c:${SC.寫作}"><summary><h3>寫作測驗</h3><span class="gl">${p.wr==='5'?'5～6 級':p.wr==='3'?'3～4 級':'1～2 級'}</span><span class="sl">5～6 級 <b>2 分</b>、3～4 級 <b>1.5 分</b>、1～2 級 <b>1 分</b></span></summary><div class="body">
-   <h4>讀書計畫</h4><ol><li>每兩週寫一篇，計時 50 分鐘。</li><li>準備 3～5 個自己的真實故事。</li></ol>
+   <h4>讀書計畫</h4><ol><li>每 2 週寫一篇，計時 50 分鐘。</li><li>每週 3 次審題：用下面的「出一題」，只想第一段。</li><li>準備 3～5 個自己的真實故事。</li></ol>
+   <h4>四段寫法</h4><ol><li><b>破題</b>：扣緊題目，不用老師看不懂的譬喻。</li><li><b>舉例</b>：正例、反例，或自己的經歷。</li><li><b>舉例</b>：再一個例子，或換個角度。</li><li><b>收尾</b>：換句話說，再講一次第一段。</li></ol>
    <h4>考試計畫</h4><p style="margin:0">先花 3 分鐘列大綱，留 5 分鐘找錯字。用黑筆。</p><p class="note">${META.寫作}</p></div></details>`;
+ renderEssay();
  $('examDay').innerHTML=`<h3>考試當天</h3><div class="sub">依 115 年考程，116 年以簡章為準。</div>
   <div class="scroll"><table class="sched"><thead><tr><th>節</th><th style="text-align:left">5/15（六）</th><th style="text-align:left">5/16（日）</th></tr></thead><tbody>
   <tr><td>1</td><td style="text-align:left">08:30 社會 70 分</td><td style="text-align:left">08:30 自然 70 分</td></tr>
@@ -600,6 +667,7 @@ function changed(scope){save();if(scope==='time'){renderTimeOut();renderPlan();}
 const clampN=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 const A={
  ratio(b){P().ratio=+b.dataset.v;changed('time')},
+ essay(){let i;do{i=Math.floor(Math.random()*ESSAY.length)}while(ESSAY.length>1&&i===UI.eq);UI.eq=i;renderEssay()},
  brush(b){const v=b.dataset.v;UI.brush=v==='k'?'k'+UI.kSub:v;renderBrushes()},
  drag(){UI.drag=!UI.drag;renderGrid()},
  rstWk(){if(!UI.rst){UI.rst=true;renderGrid();return}UI.rst=false;P().wk=defWeek();save();renderGrid();renderTimeOut();renderPlan();toast('已恢復預設作息')},
