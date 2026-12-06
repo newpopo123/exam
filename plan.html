@@ -326,7 +326,7 @@ details.sc>summary .sl b{color:var(--ink)}
     <textarea id="bkIn" placeholder="把備份碼貼在這裡"></textarea>
     <div class="bb"><button class="btn pri" data-a="imp">匯入（會取代目前所有資料）</button></div>
   </details>
-  <p>© 2026 tako｜會考讀書計畫 v1.7｜搭配 <a href="https://newpopo123.github.io/exam/">升學職業導覽</a> 使用</p>
+  <p>© 2026 tako｜會考讀書計畫 v1.8｜搭配 <a href="https://newpopo123.github.io/exam/">升學職業導覽</a> 使用</p>
 </footer>
 </div>
 <div class="toast" id="toast"></div>
@@ -709,9 +709,10 @@ const EF=[['','全部'],['表','圖表'],['題','標題'],['圖','圖片'],['例
 const EXP=['經驗','經歷','自己','有一次','曾經','見聞','生活','我的','我家','那次','那天'],FEEL=['感受','想法','看法','覺得','認為','體會','學到','明白','發現','希望','感覺'],SIM=['像','彷彿','好像','如同','好比','猶如'];
 const CTX0={表:['圖','表','數據','比例','%','％','百分','最多','最少','統計','調查','一半'],題:['標題','文案','貼文','吸引','好奇','誇張','聳動','注意'],圖:['圖'],例:['示例','例子'],文:['短文','這段','這句'],話:['對話'],境:['如果','假如','換作','我會']};
 const MAT={表:'圖表',題:'標題',圖:'圖片',例:'示例',文:'短文',話:'對話',境:'情境'};
-function essayText(e){let m='';if(e.k==='表')m=`${e.t}：${e.ch.map(([a,v])=>a+v+(e.u||'%')).join('、')}`;else if(e.k==='題')m='標題：'+e.it.join('、');
- else if(e.k==='圖')m=`圖片：${(PIC[e.pic].match(/aria-label="([^"]+)"/)||['',''])[1]}。詞語：${e.wd.join('、')}`;else if(e.k==='例')m=`${e.t}。${e.it.join('；')}`;
- else if(e.k==='文'||e.k==='境')m=e.p;else m=e.d.map(([a,b])=>a+'：'+b).join(' ');return m+(/[。！？」]$/.test(m)?'':'。')+e.task}
+function essayText(e){const m=essayMat(e);return m+(/[。！？」]$/.test(m)?'':'。')+e.task}
+function essayMat(e){let m='';if(e.k==='表')m=`${e.t}：${e.ch.map(([a,v])=>a+v+(e.u||'%')).join('、')}`;else if(e.k==='題')m='標題：\n'+e.it.map(x=>'・'+x).join('\n');
+ else if(e.k==='圖')m=`圖片：${(PIC[e.pic].match(/aria-label="([^"]+)"/)||['',''])[1]}。詞語：${e.wd.join('、')}`;else if(e.k==='例')m=`${e.t}\n`+e.it.map((x,i)=>`示例${'一二三四'[i]}：${x}`).join('\n');
+ else if(e.k==='文'||e.k==='境')m=e.p;else m=e.d.map(([a,b])=>a+'：'+b).join('\n');return m}
 function lcs(a,b){let best=0,prev=new Array(b.length+1).fill(0);for(let i=1;i<=a.length;i++){const cur=new Array(b.length+1).fill(0);for(let j=1;j<=b.length;j++)if(a[i-1]===b[j-1]){cur[j]=prev[j-1]+1;if(cur[j]>best)best=cur[j]}prev=cur}return best}
 function judge(e,txt){const t=txt.replace(/\s/g,''),has=a=>a.find(w=>t.includes(w));
  if(t.length<12)return{lv:'再多寫一點',c:'var(--dim)',ck:[],tip:['至少寫一兩句：這題要你寫什麼？']};
@@ -730,10 +731,12 @@ async function askAI(){const e=ESSAY[UI.eq],t=(UI.ans||'').trim();if(!SAMPLE||!t
  catch(err){UI.ai={err:err&&err.code==='rate_limited'?'用太多次了，等一下再試。':'現在沒辦法請 Claude 判斷。'}}
  renderEssay()}
 function shareText(){const e=ESSAY[UI.eq],a=(UI.ans||'').trim(),j=judge(e,a),d=new Date();
- return `📝 作文審題｜${P().name||'考生'}｜${d.getMonth()+1}/${d.getDate()}\n【題目】${EK[e.k]}\n${essayText(e)}\n【我的理解】\n${a}\n【切題檢查】${j.lv}\n${j.ck.join('\n')}${j.tip.length?'\n'+j.tip.join(' '):''}`}
+ return `📝 作文審題｜${P().name||'考生'}｜${d.getMonth()+1}/${d.getDate()}\n\n【題目】${EK[e.k]}\n${essayMat(e)}\n👉 ${e.task}\n\n【回答】\n${a}\n\n【切題檢查】${j.lv}\n${j.ck.join('\n')}${j.tip.length?'\n'+j.tip.join(' '):''}`}
+function lineHref(){return UI.eq==null||!(UI.ans||'').trim()?'https://line.me/R/share':'https://line.me/R/share?text='+encodeURIComponent(shareText())}
+function syncLine(){const a=document.querySelector('a.line');if(a)a.href=lineHref()}
 document.addEventListener('click',e=>{const a=e.target.closest('a.line');if(!a)return;const t=$('eans');UI.ans=t?t.value:UI.ans||'';
  if(UI.eq==null||!(UI.ans||'').trim()){e.preventDefault();toast('先寫下你的答案');return}
- a.href='https://line.me/R/share?text='+encodeURIComponent(shareText())},true);
+ a.href=lineHref()},true);
 function renderEssay(){const e=UI.eq==null?null:ESSAY[UI.eq];let m='';
  if(e){if(e.k==='表'){const mx=Math.max(...e.ch.map(x=>x[1]));m=`<div class="ct">${e.t}（${e.u||'%'}）</div><div class="ch">${e.ch.map(([a,v])=>`<div><span style="text-align:left">${a}</span><i style="width:${Math.round(v/mx*100)}%"></i><span>${v}</span></div>`).join('')}</div><div class="enote">練習用資料，不是真的統計。</div>`}
   else if(e.k==='題')m=`<ul>${e.it.map(x=>`<li>「${x}」</li>`).join('')}</ul>`;
@@ -752,7 +755,7 @@ function renderEssay(){const e=UI.eq==null?null:ESSAY[UI.eq];let m='';
   <textarea id="eans" data-i="eans" rows="4" placeholder="例：這題要我……">${esc(UI.ans||'')}</textarea>
   <div class="eb"><button class="btn pri" data-a="echk">檢查切題</button>${SAMPLE?`<button class="btn" data-a="eai"${UI.ai&&UI.ai.busy?' disabled':''}>${UI.ai&&UI.ai.busy?'Claude 想一下…':'請 Claude 判斷'}</button>`:''}</div>
   ${UI.chk?`<div class="eres"><div class="elv" style="color:${UI.chk.c}">${UI.chk.lv}</div><ul>${UI.chk.ck.map(x=>`<li>${x}</li>`).join('')}</ul>${UI.chk.tip.map(x=>`<p>💡 ${x}</p>`).join('')}<p class="enote">電腦看關鍵詞判斷，只能參考。</p></div>`:''}
-  <a class="line" href="https://line.me/R/share" target="_blank" rel="noopener">用 LINE 傳給爸媽</a>
+  <a class="line" href="${lineHref()}" target="_blank" rel="noopener">用 LINE 傳給爸媽</a>
   <button class="lnk" data-a="ecopy">沒有 LINE？複製文字</button>
   ${UI.ai&&!UI.ai.busy?(UI.ai.err?`<div class="eres"><p>${UI.ai.err}</p></div>`:`<div class="eres"><div class="enote">Claude 的判斷</div><div class="elv">${esc(UI.ai.lv)}</div><p>${esc(UI.ai.r)}</p>${UI.ai.tip?`<p>💡 ${esc(UI.ai.tip)}</p>`:''}</div>`):''}</div>`:''}
   <p class="note">審題 3 步：① 圈出要寫什麼　② 想第一段怎麼破題　③ 想兩個例子</p>`}
@@ -849,7 +852,7 @@ const A={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]){e.preventDefault();A[b.dataset.a](b)}});
 document.addEventListener('input',e=>{const el=e.target,i=el.dataset.i,p=P();if(!i)return;
- if(i==='eans'){UI.ans=el.value}
+ if(i==='eans'){UI.ans=el.value;syncLine()}
  else if(i==='note'){const o=p.items[el.dataset.id]||(p.items[el.dataset.id]={});o.note=el.value;save()}
  else if(i==='school'){p.school=el.value;save()}
  else if(i==='pname'){p.name=el.value;save();document.querySelectorAll('.pc.on').forEach(x=>x.textContent=el.value||'未命名')}});
