@@ -281,6 +281,7 @@ details.sc>summary .sl b{color:var(--ink)}
 #eans{width:100%;margin-top:6px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;line-height:1.6;padding:9px 11px;resize:vertical}
 .eb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.eb .btn{flex:1 1 140px}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+.vc{display:block;font-size:11px;color:var(--dim);font-weight:400}
 .pv{display:flex;gap:6px;margin-top:12px}.pv img{width:calc(25% - 5px);border:1px solid var(--line);border-radius:6px;background:#fff}
 .eres{margin-top:10px;border-radius:12px;background:var(--soft);padding:10px 14px;font-size:15px}
 .eres ul{margin:4px 0;padding-left:1.1em;list-style:none}.eres li{margin:3px 0}.eres p{margin:4px 0}
@@ -331,7 +332,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <textarea id="bkIn" placeholder="把備份碼貼在這裡"></textarea>
     <div class="bb"><button class="btn pri" data-a="imp">匯入（會取代目前所有資料）</button></div>
   </details>
-  <p>© 2026 tako｜會考讀書計畫 v2.1｜搭配 <a href="https://newpopo123.github.io/exam/">升學職業導覽</a> 使用</p>
+  <p>© 2026 tako｜會考讀書計畫 v2.2｜搭配 <a href="https://newpopo123.github.io/exam/">升學職業導覽</a> 使用</p>
 </footer>
 </div>
 <div class="toast" id="toast"></div>
@@ -369,6 +370,7 @@ const MIX={國文:[['白話文閱讀',47],['文言文閱讀',30],['字音字義�
  自然:[['理化・化學',28],['理化・物理',27],['生物',26],['地球科學',19]]};
 const PLAN={
  國文:{A:['課內文言文每課都能翻譯。','每天一篇課外文章，說出主旨。','總複習寫歷屆試題，計時 70 分鐘。'],
+  'B++':['先背字音字形、成語、修辭。','課內文言文重點篇讀熟、會翻譯。','每天一篇短文，說出主旨。'],
   B:['先背字音字形、成語、修辭。','文言只顧課內重點篇。','閱讀題：先看題目，再找關鍵句。'],
   ex:'一題約 1.5 分鐘。單題做快，時間留給長題組；最後 8 分鐘檢查。',exA:'最多錯 5 題，不能粗心。'},
  英語:{A:['睡醒、睡前各背單字 10 分鐘。','文法考點一個一個練熟。','週末寫一回閱讀測驗。'],
@@ -402,7 +404,7 @@ const r2=x=>Math.round(x*100+1e-6)/100;
 const engW=(r,l)=>r2(80*r/43+20*l/21);
 const mathW=(c,n)=>r2(85*c/25+15*n/6);
 const safe=(s,k)=>Math.max(...TH[s][k]);
-const PT={A:5,B:3,C:1},MJ={A:3,B:2,C:1},SUBM={'':0,'+':1,'++':2},GLV=['A','B+','B','C'],
+const PT={A:5,B:3,C:1},MJ={A:3,B:2,C:1},SUBM={'':0,'+':1,'++':2},GLV=['A','B++','B+','B','C'],
  gapL=(g,n)=>{const d=MJ[g[0]]-MJ[n[0]];return d||g.length===1?d:(SUBM[g.slice(1)]-SUBM[n.slice(1)])/3},WR={'5':2,'3':1.5,'1':1};
 const $=id=>document.getElementById(id);
 
@@ -418,11 +420,11 @@ const MIG={me:'rs',wa:'rs',hw:'',ot:'rs','c其他':'sc','k其他':'rs'};
 const KEY='cap116-plan-v1';
 const DEF=n=>({name:n||'考生1',start:TODAY<START?START:TODAY,
  wk:defWeek(),ratio:.8,cny:0,
- goal:{國文:'A',英語:'B',數學:'A',社會:'B+',自然:'A'},m19:1,
+ goal:{國文:'B++',英語:'B',數學:'A',社會:'B+',自然:'A'},m19:1,m21:1,
  now:{國文:'B',英語:'B',數學:'B',社會:'B',自然:'B'},
  adj:{國文:1,英語:1,數學:1,社會:1,自然:1},
  school:'嘉義高工 電子科',wr:'5',items:{},rev:{},mocks:[]});
-function fix(p){const d=DEF();if(p.m19===undefined&&p.goal&&p.goal.社會==='B')p.goal.社會='B+';for(const k in d)if(p[k]===undefined||p[k]===null)p[k]=d[k];
+function fix(p){const d=DEF();if(p.m19===undefined&&p.goal&&p.goal.社會==='B')p.goal.社會='B+';if(p.m21===undefined&&p.goal&&p.goal.國文==='A')p.goal.國文='B++';for(const k in d)if(p[k]===undefined||p[k]===null)p[k]=d[k];
  for(const k of ['goal','now','adj'])for(const s in d[k])if(p[k][s]===undefined)p[k][s]=d[k][s];
  if(!Array.isArray(p.wk)||p.wk.length!==168)p.wk=defWeek();p.wk=p.wk.map((k,i)=>isNight(i%24)?'sl':(k in MIG?MIG[k]:k));delete p.rows;delete p.cls;delete p.cram;if(!Array.isArray(p.mocks))p.mocks=[];return p}
 let DB={cur:0,ps:[DEF()]},warned=false;
@@ -524,20 +526,19 @@ function renderPlan(){const p=P(),t=TW(p),ci=curPh();if(UI.ph===null)UI.ph=ci;co
  $('tl').innerHTML=h;
  $('phs').innerHTML=PH.map((x,i)=>{const st=phStat(x,t,p);return `<button class="ph${i===pi?' on':''}${st.done?' done':''}" data-a="ph" data-v="${i}" style="--c:${x.c}"><i></i><span><b>${x.n}｜${x.t}</b><small>${md(x.a)}–${md(x.b)}${i===0?'（含春節補齊）':''}${st.done?'・已結束':i===ci?'・進行中':''}</small></span><span class="h">${st.done?'—':f1(st.h)+' 小時'}</span></button>`}).join('');
  /* 階段細節 */
- const st=phStat(ph,t,p),w=wPh(p,pi),sw=sum(SUBS.map(s=>w[s])),o=alloc(w,t.week,t.cBy),wk=t.week||1;
- let rows=SUBS.map(s=>{const sh=w[s]/sw;return `<tr><td><span class="dot" style="--c:${SC[s]}"></span> ${s} <span class="adj"><button data-a="adj" data-s="${s}" data-d="-1" aria-label="${s}少一點">−</button><button data-a="adj" data-s="${s}" data-d="1" aria-label="${s}多一點">＋</button></span><div class="bar" style="--c:${SC[s]}"><i style="width:${Math.round(sh*100)}%"></i></div></td><td>${Math.round(sh*100)}%</td><td>${f1(o[s])}</td>${t.cram?`<td>${t.cBy[s]?f1(t.cBy[s]):'—'}</td>`:''}<td>${st.done?'—':f1(st.h*o[s]/wk)}</td></tr>`}).join('');
+ const st=phStat(ph,t,p),{g,A,tot,seg}=weekAlloc(p,pi,t);
+ let rows=SUBS.map(s=>{const sh=A[s]/tot,sg=seg(s,st);return `<tr><td><span class="dot" style="--c:${SC[s]}"></span> ${s} <span class="adj"><button data-a="adj" data-s="${s}" data-d="-1" aria-label="${s}少一點">−</button><button data-a="adj" data-s="${s}" data-d="1" aria-label="${s}多一點">＋</button></span><div class="bar" style="--c:${SC[s]}"><i style="width:${Math.round(sh*100)}%"></i></div></td><td>${Math.round(sh*100)}%</td><td>${A[s]}${s==='英語'?'<small class="vc">含單字 2</small>':''}</td>${t.cram?`<td>${t.cBy[s]?f1(t.cBy[s]):'—'}</td>`:''}<td>${sg===null?'—':Math.round(sg)}</td></tr>`}).join('');
  $('phCard').innerHTML=`<h3>${ph.n}：${ph.t}</h3><div class="sub">${md(ph.a)}–${md(ph.b)}${st.done?'・已結束':`・還有 ${st.n} 天、約 ${f1(st.h)} 小時`}</div>
   <div class="goalline">🎯 ${ph.g}</div>
   <div class="scroll"><table><thead><tr><th>科目</th><th>比重</th><th>每週</th>${t.cram?'<th>補習</th>':''}<th>整段</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="why">單位：小時。目標 A、還沒達標的科目排多一點，可按 −／＋ 調。補習時數會先扣掉。</p>`;
+  <p class="why">單位：小時，和下面「一週這樣排」一樣。還沒達標的科目排多一點，可按 −／＋ 調。補習時數會先扣掉。英文含睡醒、睡前背單字 2 小時，格子裡至少再排 2 小時。</p>`;
  /* 一週排法 */
  /* 英文：每天睡醒、睡前各背單字 10 分（一週算 2 小時，從英文時數扣掉），其餘英文排進格子；國文：週一三五審題、週末一格隔週寫作文 */
- const g=weekGrid(o,t);
  const MI=(a,b,c)=>`<span class="c mi" style="--c:${c}"><small>${a}</small>${b}</span>`;
  $('gridCard').innerHTML=`<h3>一週這樣排</h3><div class="sub">一格 1 小時（讀 50 分、休 10 分）。「彈」＝補進度用。</div>`+
   (g?`<div class="gd">${g.D.map((x,i)=>`<div class="dy"><b>週${DN[i]}</b><div class="cs">${MI('睡醒','單字 10分',SC.英語)}${x.st.map(y=>y.w?`<span class="c" style="--c:${SC.寫作}"><small>${y.h}:00</small>作</span>`:`<span class="c" style="--c:${SC[y.s]}"><small>${y.h}:00</small>${SH[y.s]}</span>`).join('')}${[0,2,4].includes(i)?MI('15分','審題',SC.寫作):''}${x.bf.map(h=>`<span class="c bf"><small>${h}:00</small>彈</span>`).join('')}${MI('睡前','單字 10分',SC.英語)}</div><span>${x.st.length?x.st.length+' 小時':''}</span></div>`).join('')}</div>
    <p class="why">一週：${SUBS.filter(s=>g.q[s]).map(s=>`${SH[s]} ${g.q[s]}`).join('、')}（小時）</p>
-   <p class="why">英文：睡醒、睡前各背單字 10 分鐘（一週算 2 小時），其他英文排進格子。<br>作＝隔週寫一篇作文（另一週照讀國文）。<br>審題＝到分頁 3 按「出一題」，想第一段怎麼寫。</p>`
+   <p class="why">英文：睡醒、睡前各背單字 10 分鐘（一週算 2 小時），其他英文排進格子（至少 2 小時）。<br>作＝隔週寫一篇作文（另一週照讀國文）。<br>審題＝到分頁 3 按「出一題」，想第一段怎麼寫。</p>`
    :'<div class="empty">沒有空白時間，先到分頁 1 留一些格子。</div>');
  renderUnits(pi,ph,st);renderPdf();
 }
@@ -568,7 +569,10 @@ function renderUnits(pi,ph,st){const p=P(),el=$('units');
 /* ===================== PDF 計畫書（畫在 canvas，再包成 PDF；不用外部套件、可離線） ===================== */
 const PW=1240,PHT=1754,PM=70,PCW=PW-2*PM,INK='#1d2433',DIM='#6b7489',LN='#d6dbe6',BLU='#2f6fde',
  FF='-apple-system,BlinkMacSystemFont,"PingFang TC","Heiti TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei","Microsoft YaHei",sans-serif';
-function weekGrid(o,t){const VOC=2,eH=Math.max(0,Math.round(o['英語']-VOC)),g=grid(o,t,{英語:eH});
+const VOC=2;
+function weekAlloc(p,pi,t){const w=wPh(p,pi),o=alloc(w,t.week+VOC,t.cBy),g=weekGrid(o,t),A={};SUBS.forEach(s=>A[s]=(g?g.q[s]:0)+(s==='英語'?VOC:0));
+ const N=sum(t.n)||1,tot=sum(SUBS.map(s=>A[s]))||1,seg=(s,st)=>st.done?null:(g?st.h*g.q[s]/N:0)+(s==='英語'?VOC/7*st.n:0);return{w,o,g,A,tot,seg}}
+function weekGrid(o,t){const N=sum(t.n),eMin=N>=10?2:N>=5?1:0,eH=Math.min(N,Math.max(eMin,Math.round(o['英語']-VOC))),g=grid(o,t,{英語:eH});
  if(g){let hit=null;for(const d of [6,5,0,1,2,3,4]){const y=g.D[d].st.find(y=>y.s==='國文')||(d>=5?g.D[d].st[0]:null);if(y){hit=y;break}}if(hit)hit.w=1}return g}
 function pNew(){const c=document.createElement('canvas');c.width=PW;c.height=PHT;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,PW,PHT);g.textBaseline='alphabetic';return{c,g}}
 function pFont(g,sz,w){g.font=`${w||400} ${sz}px ${FF}`}
@@ -620,14 +624,14 @@ function pdfPages(){const p=P(),t=TW(p),ci=curPh(),pi=UI.ph==null?ci:UI.ph,ph=PH
    L.forEach((l,j)=>pT(g,l,PM+34,y+108+j*30,22));
    pT(g,st.done?'已結束':`約 ${f1(st.h)} 小時`,PW-PM-30,y+50,30,{w:900,a:'right',c:st.done?DIM:INK});if(!st.done)pT(g,`還有 ${st.n} 天`,PW-PM-30,y+84,20,{a:'right',c:DIM});
    y+=h+14});
-  y+=20;const w=wPh(p,pi),sw=sum(SUBS.map(s=>w[s]))||1,o=alloc(w,t.week,t.cBy),st=phStat(ph,t,p),wk=t.week||1;
+  y+=20;const st=phStat(ph,t,p),{A,tot,seg}=weekAlloc(p,pi,t);
   y=pH(g,`${ph.n}：每週怎麼分`,y,'單位：小時');
   const cols=[['科目',PM+20,'left'],['比重',PM+560,'right'],['每週',PM+720,'right'],...(t.cram?[['補習',PM+870,'right']]:[]),['整段',PW-PM-20,'right']];
   pR(g,PM,y,PCW,48,10,'#f0f2f7');cols.forEach(([l,x,a])=>pT(g,l,x,y+33,22,{w:800,a,c:DIM}));y+=56;
-  SUBS.forEach(s=>{const sh=w[s]/sw;pR(g,PM+20,y+10,24,24,12,SC[s]);pT(g,s,PM+56,y+32,26,{w:700});pR(g,PM+150,y+14,300,16,8,'#eef0f5');pR(g,PM+150,y+14,Math.max(8,300*sh),16,8,SC[s]);
-   pT(g,Math.round(sh*100)+'%',PM+560,y+32,24,{a:'right'});pT(g,f1(o[s]),PM+720,y+32,26,{a:'right',w:800});if(t.cram)pT(g,t.cBy[s]?f1(t.cBy[s]):'—',PM+870,y+32,24,{a:'right',c:DIM});
-   pT(g,st.done?'—':f1(st.h*o[s]/wk),PW-PM-20,y+32,24,{a:'right'});y+=48});
-  y+=6;pT(g,'目標 A、還沒達標的科目排多一點；補習時數會先扣掉。英文每週含睡醒、睡前背單字 2 小時。',PM,y+20,20,{c:DIM});y+=60;
+  SUBS.forEach(s=>{const sh=A[s]/tot,sg=seg(s,st);pR(g,PM+20,y+10,24,24,12,SC[s]);pT(g,s,PM+56,y+32,26,{w:700});pR(g,PM+150,y+14,300,16,8,'#eef0f5');pR(g,PM+150,y+14,Math.max(8,300*sh),16,8,SC[s]);
+   pT(g,Math.round(sh*100)+'%',PM+560,y+32,24,{a:'right'});pT(g,String(A[s]),PM+720,y+32,26,{a:'right',w:800});if(t.cram)pT(g,t.cBy[s]?f1(t.cBy[s]):'—',PM+870,y+32,24,{a:'right',c:DIM});
+   pT(g,sg===null?'—':String(Math.round(sg)),PW-PM-20,y+32,24,{a:'right'});y+=48});
+  y+=6;pT(g,'還沒達標的科目排多一點；補習時數會先扣掉。英文含睡醒、睡前背單字 2 小時，格子裡至少再排 2 小時。',PM,y+20,20,{c:DIM});y+=60;
   y=pH(g,'單元進度',y,'會／不熟／不會（分頁 2 勾選）');
   SUBS.forEach(s=>{const its=ITEMS.filter(x=>x.s===s),cn={ok:0,mid:0,no:0};its.forEach(x=>{const st=(p.items[x.id]||{}).s;if(cn[st]!==undefined)cn[st]++});const none=its.length-cn.ok-cn.mid-cn.no;
    pR(g,PM+20,y+10,24,24,12,SC[s]);pT(g,s,PM+56,y+32,26,{w:700});let bx=PM+150;const bw=520;
@@ -635,7 +639,7 @@ function pdfPages(){const p=P(),t=TW(p),ci=curPh(),pi=UI.ph==null?ci:UI.ph,ph=PH
    pT(g,`會 ${cn.ok}・不熟 ${cn.mid}・不會 ${cn.no}・還沒 ${none}`,PW-PM-20,y+32,22,{a:'right',c:INK});y+=46});
   pages.push(c)}
  /* ---------- 第 3 頁：一週這樣排 ---------- */
- {const {c,g}=pNew();let y=PM;const w=wPh(p,pi),o=alloc(w,t.week,t.cBy),G=weekGrid(o,t);
+ {const {c,g}=pNew();let y=PM;const G=weekAlloc(p,pi,t).g;
   y=pH(g,'一週這樣排',y,`${ph.n}｜一格 1 小時（讀 50 分、休 10 分）`);
   if(!G){pT(g,'沒有空白時間，先到「每週時間」留一些格子。',PM,y+30,26,{c:DIM});y+=80}
   else{const x0=PM+96,maxX=PW-PM-120,cwid=116,ch=64,gap=10,per=Math.max(1,Math.floor((maxX-x0+gap)/(cwid+gap)));
@@ -645,7 +649,7 @@ function pdfPages(){const p=P(),t=TW(p),ci=curPh(),pi=UI.ph==null?ci:UI.ph,ph=PH
     it.forEach((z,j)=>{const cx=x0+(j%per)*(cwid+gap),cy=y+Math.floor(j/per)*(ch+gap);pChip(g,cx,cy,cwid,ch,z[0],z[1],z[2],z[3])});y+=hh+12});
    y+=4;pT(g,'一週：'+SUBS.filter(s=>G.q[s]).map(s=>`${SH[s]} ${G.q[s]}`).join('、')+'（小時）',PM,y+24,24,{w:700});y+=56}
   y=pH(g,'每天固定做',y);
-  [['英文','睡醒、睡前各背單字 10 分鐘（一週算 2 小時），其他英文排進格子。'],['審題','週一、三、五各 15 分鐘：用作文出題機出一題，只想第一段。'],['作文','每 2 週寫一篇（格子裡的「作」），計時 50 分鐘。'],['彈','彈性時間，用來補進度。']]
+  [['英文','睡醒、睡前各背單字 10 分鐘（一週算 2 小時），其他英文排進格子（至少 2 小時）。'],['審題','週一、三、五各 15 分鐘：用作文出題機出一題，只想第一段。'],['作文','每 2 週寫一篇（格子裡的「作」），計時 50 分鐘。'],['彈','彈性時間，用來補進度。']]
    .forEach(([a,b])=>{pR(g,PM,y,110,40,10,'#f0f2f7');pT(g,a,PM+55,y+29,22,{w:800,a:'center'});y=pWrap(g,b,PM+130,y+29,PCW-130,24,34)+16});
   y+=10;y=pH(g,'作文四段寫法',y);
   [['① 破題','扣緊題目，不用老師看不懂的譬喻。'],['② 舉例','正例、反例，或自己的經歷。'],['③ 舉例','再一個例子，或換個角度。'],['④ 收尾','換句話說，再講一次第一段。']]
@@ -917,7 +921,7 @@ function renderGoal(){const p=P(),gs=SUBS.map(s=>p.goal[s]),ns=SUBS.map(s=>lvNow
  /* 各科 */
  $('subj').innerHTML=SUBS.map((s,k)=>{const g=p.goal[s],lm=lastMock(p,s),pl=PLAN[s],key=g==='A'?'A':pl[g]?g:'B';
   return `<details class="sc" style="--c:${SC[s]}"${k===0?' open':''}><summary><h3>${s}</h3><span class="gl">目標 ${g}</span><span class="sl">${lm?`上次 ${lm.lv}`:''}</span></summary><div class="body">
-   <div class="need">${['A',...(g==='B+'?['B+']:[]),'B'].map(k=>`<div>要 ${k}：${needText(s,k)}<small>${rangeText(s,k)}</small></div>`).join('')}</div>
+   <div class="need">${['A',...(g[0]==='B'&&g!=='B'?[g]:[]),'B'].map(k=>`<div>要 ${k}：${needText(s,k)}<small>${rangeText(s,k)}</small></div>`).join('')}</div>
    ${gapText(s,lm,g)}
    <h4>考什麼（占比，非官方統計）</h4><div class="mix">${MIX[s].map(([n,v])=>`<div><span style="text-align:left;color:var(--ink)">${n}</span><div class="bar" style="--c:${SC[s]}"><i style="width:${Math.round(v/Math.max(...MIX[s].map(x=>x[1]))*100)}%"></i></div><span>${v}%</span></div>`).join('')}</div>
    <h4>讀書計畫（目標 ${key}）</h4><ol>${pl[key].map(x=>`<li>${x}</li>`).join('')}</ol>
