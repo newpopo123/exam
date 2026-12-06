@@ -215,6 +215,7 @@ details.sj>summary small{font-size:13px;white-space:nowrap}
   </div>
   <div class="card" id="phCard"></div>
   <div class="card" id="gridCard"></div>
+  <div class="card" id="pdfCard"></div>
   <div class="card" id="units"></div>
 </section>
 
@@ -279,6 +280,8 @@ details.sc>summary .sl b{color:var(--ink)}
 .elab{display:block;margin-top:14px;font-size:15px;font-weight:800}
 #eans{width:100%;margin-top:6px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;line-height:1.6;padding:9px 11px;resize:vertical}
 .eb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.eb .btn{flex:1 1 140px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+.pv{display:flex;gap:6px;margin-top:12px}.pv img{width:calc(25% - 5px);border:1px solid var(--line);border-radius:6px;background:#fff}
 .eres{margin-top:10px;border-radius:12px;background:var(--soft);padding:10px 14px;font-size:15px}
 .eres ul{margin:4px 0;padding-left:1.1em;list-style:none}.eres li{margin:3px 0}.eres p{margin:4px 0}
 .elv{font-size:22px;font-weight:900}
@@ -328,7 +331,7 @@ details.sc>summary .sl b{color:var(--ink)}
     <textarea id="bkIn" placeholder="把備份碼貼在這裡"></textarea>
     <div class="bb"><button class="btn pri" data-a="imp">匯入（會取代目前所有資料）</button></div>
   </details>
-  <p>© 2026 tako｜會考讀書計畫 v2.0｜搭配 <a href="https://newpopo123.github.io/exam/">升學職業導覽</a> 使用</p>
+  <p>© 2026 tako｜會考讀書計畫 v2.1｜搭配 <a href="https://newpopo123.github.io/exam/">升學職業導覽</a> 使用</p>
 </footer>
 </div>
 <div class="toast" id="toast"></div>
@@ -375,7 +378,7 @@ const PLAN={
   B:['基本題拿穩：數與式、方程式、統計。','非選至少寫出列式。','難的幾何題先放掉。'],
   ex:'選擇 50 分、非選 20 分、檢查 10 分。卡 3 分鐘就跳。非選用黑筆。',exA:'非選寫好，選擇可以多錯 4 題。'},
  社會:{A:['史地公輪流讀，不偏科。','歷史記因果，地理練看圖。','錯題分「沒背到」和「看錯圖」。'],
-  'B+':['答對 36 題就 B+（最多錯 18 題）。','史地公輪流讀，圖表題多練。','每週寫一次歷屆題，錯題分「沒背到」和「看錯圖」。'],
+  'B+':['史地公輪流讀，圖表題多練。','每週寫一次歷屆題。','錯題分「沒背到」和「看錯圖」。'],
   B:['答對 21 題就 B，不用花太多時間。','每週寫一次歷屆題。','省下的時間給要拿 A 的科目。'],
   ex:'一題不到 1.5 分鐘。圖表題先看題目。不會也要猜，不倒扣。',exA:'最多錯 6 題。'},
  自然:{A:['理化超過一半，先讀理化。','再補地科和生物實驗題。','總複習寫歷屆試題，計時 70 分鐘。'],
@@ -425,10 +428,10 @@ function fix(p){const d=DEF();if(p.m19===undefined&&p.goal&&p.goal.社會==='B')
 let DB={cur:0,ps:[DEF()]},warned=false;
 try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(d&&Array.isArray(d.ps)&&d.ps.length)DB=d}}catch(e){}
 DB.ps=DB.ps.slice(0,3).map(fix);if(!(DB.cur>=0&&DB.cur<DB.ps.length))DB.cur=0;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){if(!warned){warned=true;toast('這個瀏覽器沒辦法存檔（可能是無痕模式），關掉就會不見')}}}
+function save(){if(typeof UI!=='undefined'&&UI.pdf){URL.revokeObjectURL(UI.pdf.url);UI.pdf=null}try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){if(!warned){warned=true;toast('這個瀏覽器沒辦法存檔（可能是無痕模式），關掉就會不見')}}}
 const P=()=>DB.ps[DB.cur];
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
-const UI={eq:null,edit:false,del:false,ph:null,brush:'c國文',kSub:'數學',drag:false,rst:false};
+const UI={pdf:null,eq:null,edit:false,del:false,ph:null,brush:'c國文',kSub:'數學',drag:false,rst:false};
 
 /* ===================== 分頁 1：一週 168 格 ===================== */
 const DN=['一','二','三','四','五','六','日'];
@@ -529,15 +532,14 @@ function renderPlan(){const p=P(),t=TW(p),ci=curPh();if(UI.ph===null)UI.ph=ci;co
   <p class="why">單位：小時。目標 A、還沒達標的科目排多一點，可按 −／＋ 調。補習時數會先扣掉。</p>`;
  /* 一週排法 */
  /* 英文：每天睡醒、睡前各背單字 10 分（一週算 2 小時，從英文時數扣掉），其餘英文排進格子；國文：週一三五審題、週末一格隔週寫作文 */
- const VOC=2,eH=Math.max(0,Math.round(o['英語']-VOC)),g=grid(o,t,{英語:eH});
- if(g){let hit=null;for(const d of [6,5,0,1,2,3,4]){const y=g.D[d].st.find(y=>y.s==='國文')||(d>=5?g.D[d].st[0]:null);if(y){hit=y;break}}if(hit)hit.w=1}
+ const g=weekGrid(o,t);
  const MI=(a,b,c)=>`<span class="c mi" style="--c:${c}"><small>${a}</small>${b}</span>`;
  $('gridCard').innerHTML=`<h3>一週這樣排</h3><div class="sub">一格 1 小時（讀 50 分、休 10 分）。「彈」＝補進度用。</div>`+
   (g?`<div class="gd">${g.D.map((x,i)=>`<div class="dy"><b>週${DN[i]}</b><div class="cs">${MI('睡醒','單字 10分',SC.英語)}${x.st.map(y=>y.w?`<span class="c" style="--c:${SC.寫作}"><small>${y.h}:00</small>作</span>`:`<span class="c" style="--c:${SC[y.s]}"><small>${y.h}:00</small>${SH[y.s]}</span>`).join('')}${[0,2,4].includes(i)?MI('15分','審題',SC.寫作):''}${x.bf.map(h=>`<span class="c bf"><small>${h}:00</small>彈</span>`).join('')}${MI('睡前','單字 10分',SC.英語)}</div><span>${x.st.length?x.st.length+' 小時':''}</span></div>`).join('')}</div>
    <p class="why">一週：${SUBS.filter(s=>g.q[s]).map(s=>`${SH[s]} ${g.q[s]}`).join('、')}（小時）</p>
    <p class="why">英文：睡醒、睡前各背單字 10 分鐘（一週算 2 小時），其他英文排進格子。<br>作＝隔週寫一篇作文（另一週照讀國文）。<br>審題＝到分頁 3 按「出一題」，想第一段怎麼寫。</p>`
    :'<div class="empty">沒有空白時間，先到分頁 1 留一些格子。</div>');
- renderUnits(pi,ph,st);
+ renderUnits(pi,ph,st);renderPdf();
 }
 function seg3(id,v){return `<span class="seg3">${[['ok','會'],['mid','不熟'],['no','不會']].map(([k,l])=>`<button data-a="ist" data-id="${esc(id)}" data-v="${k}" class="${v===k?k:''}" aria-pressed="${v===k}">${l}</button>`).join('')}</span>`}
 function itemRow(p,x,showFix){const o=p.items[x.id]||{};
@@ -562,6 +564,129 @@ function renderUnits(pi,ph,st){const p=P(),el=$('units');
    <div class="pace"><div><b>${dn}/${keys.length}</b><small>已完成</small></div><div><b>${st.done?'—':st.n}</b><small>這輪還剩幾天</small></div></div>
    ${SUBS.map(s=>`<div class="rw"><div class="rh"><label><span class="dot" style="--c:${SC[s]}"></span>${s}</label><small>${[1,2,3,4,5,6].filter(b=>p.rev[`r${r}-${s}-${b}`]).length}/6</small></div><div class="bk" style="--c:${SC[s]}">${[1,2,3,4,5,6].map(b=>`<button data-a="rev" data-k="r${r}-${s}-${b}" class="${p.rev[`r${r}-${s}-${b}`]?'on':''}" aria-pressed="${!!p.rev[`r${r}-${s}-${b}`]}">${b}</button>`).join('')}</div></div>`).join('')}`;
  }}
+
+/* ===================== PDF 計畫書（畫在 canvas，再包成 PDF；不用外部套件、可離線） ===================== */
+const PW=1240,PHT=1754,PM=70,PCW=PW-2*PM,INK='#1d2433',DIM='#6b7489',LN='#d6dbe6',BLU='#2f6fde',
+ FF='-apple-system,BlinkMacSystemFont,"PingFang TC","Heiti TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei","Microsoft YaHei",sans-serif';
+function weekGrid(o,t){const VOC=2,eH=Math.max(0,Math.round(o['英語']-VOC)),g=grid(o,t,{英語:eH});
+ if(g){let hit=null;for(const d of [6,5,0,1,2,3,4]){const y=g.D[d].st.find(y=>y.s==='國文')||(d>=5?g.D[d].st[0]:null);if(y){hit=y;break}}if(hit)hit.w=1}return g}
+function pNew(){const c=document.createElement('canvas');c.width=PW;c.height=PHT;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,PW,PHT);g.textBaseline='alphabetic';return{c,g}}
+function pFont(g,sz,w){g.font=`${w||400} ${sz}px ${FF}`}
+function pT(g,s,x,y,sz,o){o=o||{};pFont(g,sz,o.w);g.fillStyle=o.c||INK;g.textAlign=o.a||'left';g.fillText(String(s),x,y);const w=g.measureText(String(s)).width;g.textAlign='left';return w}
+function pLines(g,s,mw,sz,w){pFont(g,sz,w);const L=[];let cur='';for(const ch of String(s)){if(ch==='\n'){L.push(cur);cur='';continue}if(cur&&g.measureText(cur+ch).width>mw){L.push(cur);cur=ch}else cur+=ch}if(cur)L.push(cur);return L}
+function pWrap(g,s,x,y,mw,sz,lh,o){const L=pLines(g,s,mw,sz,(o||{}).w);L.forEach((l,i)=>pT(g,l,x,y+i*lh,sz,o));return y+L.length*lh}
+function pR(g,x,y,w,h,r,fill,stroke,lw){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2;g.stroke()}}
+function pStripe(g,x,y,w,h){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=3;for(let i=-h;i<w;i+=10){g.beginPath();g.moveTo(x+i,y+h);g.lineTo(x+i+h,y);g.stroke()}g.restore()}
+function pH(g,s,y,sub){pR(g,PM,y,10,40,4,BLU);const w=pT(g,s,PM+26,y+34,34,{w:800});if(sub)pT(g,sub,PM+40+w,y+34,22,{c:DIM});return y+66}
+function pChip(g,x,y,w,h,top,bot,col,mode){if(mode==='line')pR(g,x,y,w,h,10,'#fff',col,3);else if(mode==='dash'){g.setLineDash([6,5]);pR(g,x,y,w,h,10,'#fff','#aab2c3',2);g.setLineDash([])}else pR(g,x,y,w,h,10,col);
+ pT(g,top,x+w/2,y+24,18,{c:mode?DIM:'rgba(16,19,28,.7)',a:'center',w:700});pT(g,bot,x+w/2,y+52,24,{w:800,a:'center',c:mode==='dash'?DIM:'#10131c'})}
+function pFoot(g,i,n,name){g.strokeStyle=LN;g.lineWidth=2;g.beginPath();g.moveTo(PM,PHT-78);g.lineTo(PW-PM,PHT-78);g.stroke();
+ pT(g,`會考讀書計畫書｜${name}｜${TODAY.replace(/-/g,'/')} 產生`,PM,PHT-44,20,{c:DIM});pT(g,`${i} / ${n}`,PW-PM,PHT-44,20,{c:DIM,a:'right'})}
+function pdfPages(){const p=P(),t=TW(p),ci=curPh(),pi=UI.ph==null?ci:UI.ph,ph=PH[pi],name=p.name||'考生',pages=[];
+ const gs=SUBS.map(s=>p.goal[s]),ns=SUBS.map(s=>lvNow(p,s)),cnt=a=>['A','B','C'].map(l=>{const c=a.filter(x=>x[0]===l).length;return c?c+l:''}).join('');
+ const gp=sum(gs.map(l=>PT[l[0]])),wr=WR[p.wr]||0,dl=Math.max(0,diff(TODAY,EXAM));
+ /* ---------- 第 1 頁：目標＋我的一週 ---------- */
+ {const {c,g}=pNew();let y=PM;
+  pR(g,PM,y,PCW,160,22,BLU);pT(g,'會考讀書計畫書',PM+40,y+78,56,{w:900,c:'#fff'});
+  pT(g,`${name}｜目標 ${p.school||'—'}`,PM+40,y+126,28,{c:'#dbe6ff'});
+  pT(g,'天後會考',PW-PM-40,y+80,26,{c:'#fff',a:'right',w:700});pT(g,String(dl),PW-PM-160,y+86,76,{c:'#fff',a:'right',w:900});
+  pT(g,`會考 ${md(EXAM)}–${md(EXAM2)}`,PW-PM-40,y+126,22,{c:'#dbe6ff',a:'right'});y+=196;
+  y=pH(g,'目標',y,cnt(gs)+(p.school?'｜'+p.school:''));
+  const tw=(PCW-5*14)/6;SUBS.forEach((s,i)=>{const x=PM+i*(tw+14),gl=p.goal[s],n=lvNow(p,s),d=gapL(gl,n);pR(g,x,y,tw,156,16,'#f5f7fb',LN);pR(g,x,y,tw,12,6,SC[s]);
+   pT(g,s,x+tw/2,y+50,26,{w:800,a:'center'});pT(g,gl,x+tw/2,y+108,48,{w:900,a:'center',c:BLU});pT(g,`現在 ${n}${d>0?' ↑':' ✓'}`,x+tw/2,y+142,20,{a:'center',c:DIM})});
+  {const x=PM+5*(tw+14);pR(g,x,y,tw,156,16,'#f5f7fb',LN);pR(g,x,y,tw,12,6,SC.寫作);pT(g,'寫作',x+tw/2,y+50,26,{w:800,a:'center'});
+   pT(g,(p.wr==='5'?'5～6':p.wr==='3'?'3～4':'1～2')+' 級',x+tw/2,y+104,36,{w:900,a:'center',c:BLU});pT(g,'每 2 週一篇',x+tw/2,y+142,20,{a:'center',c:DIM})}
+  y+=196;pT(g,`嘉義區會考積分：目標 ${f1(gp+wr)} / 27（五科 ${gp}＋寫作 ${wr}）`,PM,y,26,{w:700});y+=40;
+  const ms=[...p.mocks].sort((a,b)=>a.d<b.d?1:-1)[0];
+  if(ms){const lv=SUBS.map(s=>{const v=mockVal(ms,s);return v===null?null:`${SH[s]} ${lvOf(s,v)}`}).filter(Boolean).join('　');pT(g,`最近一次：${ms.l||'未命名'}（${md(ms.d)}）　${lv}`,PM,y,22,{c:DIM});y+=36}
+  else{pT(g,'「現在」是自己估的；登記模擬考後會自動換算。',PM,y,22,{c:DIM});y+=36}
+  y+=24;y=pH(g,'我的一週',y,`空白 ${t.free} 小時，排 ${Math.round(p.ratio*100)}% 進計畫`);
+  const K=[['一週可讀',t.week+' 小時'],['平日每天',hm(t.wdAvg)],['假日每天',hm(t.weAvg)],['寒假每天',hm(t.hol)]],kw=(PCW-3*14)/4;
+  K.forEach(([l,v],i)=>{const x=PM+i*(kw+14);pR(g,x,y,kw,108,16,'#f5f7fb',LN);pT(g,v,x+kw/2,y+58,i?34:40,{w:900,a:'center',c:i?INK:BLU});pT(g,l,x+kw/2,y+92,20,{a:'center',c:DIM})});
+  y+=136;
+  const lw=92,cw=(PCW-lw)/7,rh=34;DN.forEach((d,i)=>pT(g,'週'+d,PM+lw+i*cw+cw/2,y+24,22,{w:800,a:'center'}));y+=36;
+  pT(g,'22–06',PM,y+24,18,{c:DIM});pR(g,PM+lw,y+2,PCW-lw,rh-4,6,KC.sl[0]);pT(g,'睡覺（22:00–06:00 固定 8 小時）',PM+lw+(PCW-lw)/2,y+24,18,{c:'#fff',a:'center',w:700});y+=rh;
+  for(let r=H0;r<H1;r++){pT(g,pad(r)+':00',PM,y+24,18,{c:DIM});
+   for(let d=0;d<7;d++){const k=p.wk[d*24+r]||'',x=PM+lw+d*cw+2,w=cw-4;
+    if(!k){pR(g,x,y+2,w,rh-4,6,'#fff',LN,1.5);continue}const f=kInfo(k);pR(g,x,y+2,w,rh-4,6,f.bg);if(f.pat)pStripe(g,x,y+2,w,rh-4);pT(g,f.lab,x+w/2,y+24,18,{c:f.fg,a:'center',w:700})}
+   y+=rh}
+  y+=18;let lx=PM;[['','空白＝可讀書'],['sc','在校'],['rs','休息'],['go','通勤'],['c國文','上課'],['k數學','補習']].forEach(([k,l])=>{if(k){const f=kInfo(k);pR(g,lx,y,30,22,5,f.bg);if(f.pat)pStripe(g,lx,y,30,22)}else pR(g,lx,y,30,22,5,'#fff',LN,1.5);lx+=40;lx+=pT(g,l,lx,y+19,20,{c:DIM})+30});
+  pages.push(c)}
+ /* ---------- 第 2 頁：考前計畫 ---------- */
+ {const {c,g}=pNew();let y=PM;y=pH(g,'考前計畫',y,`${md(START)} → 會考 ${md(EXAM)}`);
+  PH.forEach((x,i)=>{const st=phStat(x,t,p),L=pLines(g,x.g,PCW-330,22),h=130+(L.length-1)*30;
+   pR(g,PM,y,PCW,h,16,i===ci?'#eef3ff':'#f7f8fb',i===ci?BLU:LN,i===ci?3:1.5);pR(g,PM,y,12,h,6,x.c);
+   pT(g,`${x.n}｜${x.t}`,PM+34,y+44,30,{w:800});pT(g,`${md(x.a)}–${md(x.b)}${i===0?'（含春節補齊 2/4–2/10）':''}${i===ci?'　進行中':''}`,PM+34,y+76,20,{c:i===ci?BLU:DIM,w:i===ci?700:400});
+   L.forEach((l,j)=>pT(g,l,PM+34,y+108+j*30,22));
+   pT(g,st.done?'已結束':`約 ${f1(st.h)} 小時`,PW-PM-30,y+50,30,{w:900,a:'right',c:st.done?DIM:INK});if(!st.done)pT(g,`還有 ${st.n} 天`,PW-PM-30,y+84,20,{a:'right',c:DIM});
+   y+=h+14});
+  y+=20;const w=wPh(p,pi),sw=sum(SUBS.map(s=>w[s]))||1,o=alloc(w,t.week,t.cBy),st=phStat(ph,t,p),wk=t.week||1;
+  y=pH(g,`${ph.n}：每週怎麼分`,y,'單位：小時');
+  const cols=[['科目',PM+20,'left'],['比重',PM+560,'right'],['每週',PM+720,'right'],...(t.cram?[['補習',PM+870,'right']]:[]),['整段',PW-PM-20,'right']];
+  pR(g,PM,y,PCW,48,10,'#f0f2f7');cols.forEach(([l,x,a])=>pT(g,l,x,y+33,22,{w:800,a,c:DIM}));y+=56;
+  SUBS.forEach(s=>{const sh=w[s]/sw;pR(g,PM+20,y+10,24,24,12,SC[s]);pT(g,s,PM+56,y+32,26,{w:700});pR(g,PM+150,y+14,300,16,8,'#eef0f5');pR(g,PM+150,y+14,Math.max(8,300*sh),16,8,SC[s]);
+   pT(g,Math.round(sh*100)+'%',PM+560,y+32,24,{a:'right'});pT(g,f1(o[s]),PM+720,y+32,26,{a:'right',w:800});if(t.cram)pT(g,t.cBy[s]?f1(t.cBy[s]):'—',PM+870,y+32,24,{a:'right',c:DIM});
+   pT(g,st.done?'—':f1(st.h*o[s]/wk),PW-PM-20,y+32,24,{a:'right'});y+=48});
+  y+=6;pT(g,'目標 A、還沒達標的科目排多一點；補習時數會先扣掉。英文每週含睡醒、睡前背單字 2 小時。',PM,y+20,20,{c:DIM});y+=60;
+  y=pH(g,'單元進度',y,'會／不熟／不會（分頁 2 勾選）');
+  SUBS.forEach(s=>{const its=ITEMS.filter(x=>x.s===s),cn={ok:0,mid:0,no:0};its.forEach(x=>{const st=(p.items[x.id]||{}).s;if(cn[st]!==undefined)cn[st]++});const none=its.length-cn.ok-cn.mid-cn.no;
+   pR(g,PM+20,y+10,24,24,12,SC[s]);pT(g,s,PM+56,y+32,26,{w:700});let bx=PM+150;const bw=520;
+   [['ok','#2fb38f'],['mid','#e0a23a'],['no','#e25563']].forEach(([k,col])=>{const ww=bw*cn[k]/its.length;if(ww>0){g.fillStyle=col;g.fillRect(bx,y+12,ww,20);bx+=ww}});g.fillStyle='#e6e9f0';g.fillRect(bx,y+12,PM+150+bw-bx,20);
+   pT(g,`會 ${cn.ok}・不熟 ${cn.mid}・不會 ${cn.no}・還沒 ${none}`,PW-PM-20,y+32,22,{a:'right',c:INK});y+=46});
+  pages.push(c)}
+ /* ---------- 第 3 頁：一週這樣排 ---------- */
+ {const {c,g}=pNew();let y=PM;const w=wPh(p,pi),o=alloc(w,t.week,t.cBy),G=weekGrid(o,t);
+  y=pH(g,'一週這樣排',y,`${ph.n}｜一格 1 小時（讀 50 分、休 10 分）`);
+  if(!G){pT(g,'沒有空白時間，先到「每週時間」留一些格子。',PM,y+30,26,{c:DIM});y+=80}
+  else{const x0=PM+96,maxX=PW-PM-120,cwid=116,ch=64,gap=10,per=Math.max(1,Math.floor((maxX-x0+gap)/(cwid+gap)));
+   G.D.forEach((x,i)=>{const it=[['睡醒','單字 10分',SC.英語,'line'],...x.st.map(z=>z.w?[`${z.h}:00`,'作',SC.寫作]:[`${z.h}:00`,SH[z.s],SC[z.s]]),...([0,2,4].includes(i)?[['15分','審題',SC.寫作,'line']]:[]),...x.bf.map(h=>[`${h}:00`,'彈','', 'dash']),['睡前','單字 10分',SC.英語,'line']];
+    const rows=Math.ceil(it.length/per),hh=rows*(ch+gap)+8;if(i)g.fillStyle=LN,g.fillRect(PM,y-6,PCW,1.5);
+    pT(g,'週'+DN[i],PM,y+42,28,{w:800});pT(g,x.st.length?x.st.length+' 小時':'—',PW-PM,y+42,24,{a:'right',c:DIM,w:700});
+    it.forEach((z,j)=>{const cx=x0+(j%per)*(cwid+gap),cy=y+Math.floor(j/per)*(ch+gap);pChip(g,cx,cy,cwid,ch,z[0],z[1],z[2],z[3])});y+=hh+12});
+   y+=4;pT(g,'一週：'+SUBS.filter(s=>G.q[s]).map(s=>`${SH[s]} ${G.q[s]}`).join('、')+'（小時）',PM,y+24,24,{w:700});y+=56}
+  y=pH(g,'每天固定做',y);
+  [['英文','睡醒、睡前各背單字 10 分鐘（一週算 2 小時），其他英文排進格子。'],['審題','週一、三、五各 15 分鐘：用作文出題機出一題，只想第一段。'],['作文','每 2 週寫一篇（格子裡的「作」），計時 50 分鐘。'],['彈','彈性時間，用來補進度。']]
+   .forEach(([a,b])=>{pR(g,PM,y,110,40,10,'#f0f2f7');pT(g,a,PM+55,y+29,22,{w:800,a:'center'});y=pWrap(g,b,PM+130,y+29,PCW-130,24,34)+16});
+  y+=10;y=pH(g,'作文四段寫法',y);
+  [['① 破題','扣緊題目，不用老師看不懂的譬喻。'],['② 舉例','正例、反例，或自己的經歷。'],['③ 舉例','再一個例子，或換個角度。'],['④ 收尾','換句話說，再講一次第一段。']]
+   .forEach(([a,b])=>{pT(g,a,PM+10,y+28,24,{w:800,c:BLU});pT(g,b,PM+140,y+28,24);y+=44});
+  pages.push(c)}
+ /* ---------- 第 4 頁：各科怎麼讀＋考試當天 ---------- */
+ {const {c,g}=pNew();let y=PM;y=pH(g,'各科怎麼讀',y,'答對題數取近四年最嚴的');
+  SUBS.forEach(s=>{const gl=p.goal[s],pl=PLAN[s],key=gl==='A'?'A':pl[gl]?gl:'B',k=gl==='C'?'B':gl,n=lvNow(p,s);
+   const lines=pl[key].map((x,i)=>`${i+1}. ${x}`),ex=pl.ex+(key==='A'?' '+pl.exA:''),exL=pLines(g,'考試：'+ex,PCW-60,21),h=52+42+lines.length*30+exL.length*28+12;
+   pR(g,PM,y,PCW,h,16,'#f7f8fb',LN,1.5);pR(g,PM,y,PCW,52,16,SC[s]);g.fillStyle=SC[s];g.fillRect(PM,y+30,PCW,22);
+   pT(g,s,PM+24,y+38,28,{w:900,c:'#10131c'});pT(g,`目標 ${gl}　現在 ${n}`,PW-PM-24,y+37,24,{w:800,a:'right',c:'#10131c'});
+   let yy=y+88;pT(g,`要 ${k}：${needText(s,k)}`,PM+24,yy,24,{w:800});yy+=34;
+   lines.forEach(l=>{pT(g,l,PM+24,yy,22);yy+=30});exL.forEach(l=>{pT(g,l,PM+24,yy,21,{c:DIM});yy+=28});y+=h+12});
+  y+=8;y=pH(g,'考試當天',y,'依 115 年考程，116 年以簡章為準');
+  const D=[[`${md(EXAM)}（六）`,['08:30 社會 70 分','10:30 數學 80 分','13:50 國文 70 分','15:50 寫作 50 分']],[`${md(EXAM2)}（日）`,['08:30 自然 70 分','10:30 英語閱讀 60 分','12:05 英語聽力 25 分']]];
+  D.forEach(([d,L],i)=>{const x=PM+i*(PCW/2+7),ww=PCW/2-7;pR(g,x,y,ww,58+L.length*32,14,'#f7f8fb',LN,1.5);pT(g,d,x+20,y+34,24,{w:800});L.forEach((l,j)=>pT(g,l,x+20,y+70+j*32,22))});
+  pages.push(c)}
+ pages.forEach((c,i)=>pFoot(c.getContext('2d'),i+1,pages.length,name));return pages}
+function mkPDF(cs){const enc=new TextEncoder(),parts=[],off=[];let len=0;
+ const add=d=>{const b=typeof d==='string'?enc.encode(d):d;parts.push(b);len+=b.length};
+ const jpg=cs.map(c=>{const s=atob(c.toDataURL('image/jpeg',.9).split(',')[1]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a});
+ const n=cs.length,N=2+3*n,pw=595.28,ph=841.89;
+ add(new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10]));
+ const obj=(id,s,bin)=>{off[id]=len;add(`${id} 0 obj\n${s}`);if(bin){add(bin);add('\nendstream')}add('\nendobj\n')};
+ obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+ obj(2,`<</Type/Pages/Count ${n}/Kids[${cs.map((c,i)=>`${3+3*i} 0 R`).join(' ')}]>>`);
+ cs.forEach((c,i)=>{const pg=3+3*i,ct=pg+1,im=pg+2,st=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  obj(pg,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</Im0 ${im} 0 R>>>>/Contents ${ct} 0 R>>`);
+  obj(ct,`<</Length ${st.length}>>\nstream\n${st}\nendstream`);
+  obj(im,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg[i].length}>>\nstream\n`,jpg[i])});
+ const xr=len;let x=`xref\n0 ${N+1}\n0000000000 65535 f \n`;for(let i=1;i<=N;i++)x+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+ add(x+`trailer\n<</Size ${N+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF\n`);return new Blob(parts,{type:'application/pdf'})}
+function pdfFile(){if(!UI.pdf)return null;try{return new File([UI.pdf.blob],UI.pdf.name,{type:'application/pdf'})}catch(e){return null}}
+function sharePDF(){const f=pdfFile();if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'會考讀書計畫書'}).catch(e=>{if(e&&e.name!=='AbortError')toast('沒辦法直接分享，請按「下載 PDF」')});return true}return false}
+function savePDF(){if(!DLS||!UI.pdf)return false;DLS.save({filename:UI.pdf.name,data:UI.pdf.blob}).then(()=>toast('存好了')).catch(e=>{const c=e&&e.code;if(c==='declined')return;toast(c==='host_unavailable'||c==='unavailable'?'這裡不能存檔，請用手機瀏覽器開網址版':'存檔失敗，請再試一次')});return true}
+function renderPdf(){const el=$('pdfCard');if(!el)return;const d=UI.pdf;
+ el.innerHTML=`<h3>PDF 計畫書</h3><div class="sub">排好時間和計畫後按一下，可以傳 LINE 給任何人。</div>
+  <button class="btn pri" style="width:100%;min-height:52px;font-size:18px;margin-top:10px" data-a="pdf">${d?'重新產生 PDF':'輸出 PDF 計畫書'}</button>
+  ${d?`<div class="eb" style="margin-top:10px">${DLS?`<button class="btn pri" data-a="pdfSave">存檔／分享 PDF</button>`:`<button class="btn pri" data-a="pdfShare">傳 LINE／分享</button><a class="btn" href="${d.url}" download="${esc(d.name)}">下載 PDF</a>`}</div>
+  <div class="pv">${d.th.map((u,i)=>`<img src="${u}" alt="第 ${i+1} 頁">`).join('')}</div>
+  <p class="note">${DLS?'存好後，到 LINE 聊天室按「＋」→「檔案」傳送。':'沒跳出 LINE：按「下載 PDF」，再到 LINE 聊天室按「＋」→「檔案」傳送。'}</p>`:''}`}
 
 /* ===================== 分頁 3：目標 ===================== */
 function needText(s,k){if(s==='英語'){if(k==='A')return '聽力全對＋閱讀 38 題（或聽力 20＋閱讀 39）';if(k==='B')return '聽力 13＋閱讀 14 題';
@@ -729,7 +854,8 @@ function judge(e,txt){const t=txt.replace(/\s/g,''),has=a=>a.find(w=>t.includes(
  const tip=[];if(cp)tip.push('不要抄題目，用自己的話說。');if(sim>=2)tip.push('譬喻少用，直接說清楚。');
  const pts=(k?2:0)+(cx?1:0)+(ex?1:0)+(fe?1:0),lv=cp?'像在抄題目':!k?(cx&&(ex||fe)?'有點偏':'離題'):pts>=4?'切題':'有點偏';
  return{lv,c:lv==='切題'?'var(--good)':lv==='有點偏'?'var(--warn)':'var(--bad)',ck,tip}}
-let SAMPLE=null;
+let SAMPLE=null,DLS=null;
+if(window.claude&&typeof claude.use==='function')claude.use('downloads').then(d=>{if(d){DLS=d;renderPdf()}}).catch(()=>{});
 if(window.claude&&typeof claude.use==='function')claude.use('sample').then(sm=>{if(sm){SAMPLE=sm;if(UI.eq!=null)renderEssay()}}).catch(()=>{});
 async function askAI(){const e=ESSAY[UI.eq],t=(UI.ans||'').trim();if(!SAMPLE||!t||UI.ai&&UI.ai.busy)return;UI.ai={busy:1};renderEssay();
  const q=`你是國中會考寫作老師。下面是一題會考風格的寫作題，和一位國三學生寫的「題意理解」（他覺得這題要寫什麼，或他寫的第一段）。請判斷切題程度，用國中生看得懂的短句。只回 JSON，不要其他文字：{"level":"切題、有點偏、離題 三選一","reason":"30 字內","tip":"30 字內的一個具體建議"}\n\n【題目】${essayText(e)}\n\n【學生寫的】${t}`;
@@ -830,6 +956,13 @@ function changed(scope){save();if(scope==='time'){renderTimeOut();renderPlan();}
 /* ===================== 事件 ===================== */
 const clampN=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 const A={
+ pdf(){let cs;try{cs=pdfPages()}catch(e){console.error(e);toast('產生失敗，請再試一次');return}
+  const blob=mkPDF(cs),nm=('會考讀書計畫書_'+(P().name||'考生')).replace(/[\\/:*?"<>|\s]/g,'')+'.pdf';
+  if(UI.pdf)URL.revokeObjectURL(UI.pdf.url);
+  UI.pdf={blob,name:nm,url:URL.createObjectURL(blob),th:cs.map(c=>{const t=document.createElement('canvas');t.width=310;t.height=439;t.getContext('2d').drawImage(c,0,0,310,439);return t.toDataURL('image/jpeg',.8)})};
+  const ok=DLS?savePDF():sharePDF();renderPdf();if(!ok)toast('PDF 好了，按「下載 PDF」')},
+ pdfShare(){if(!sharePDF())toast('這裡不能直接分享，請按「下載 PDF」')},
+ pdfSave(){savePDF()},
  ratio(b){P().ratio=+b.dataset.v;changed('time')},
  qgo(){const n=parseInt(($('qno')||{}).value,10);if(!(n>=1&&n<=ESSAY.length)){toast('題號要 1～'+ESSAY.length);return}UI.eq=n-1;if(UI.bag)UI.bag=UI.bag.filter(i=>i!==n-1);UI.ans='';UI.chk=null;UI.ai=null;renderEssay();const q=document.querySelector('#essay .eq');if(q)q.scrollIntoView({block:'start',behavior:'smooth'})},
  essay(){if(!UI.bag||!UI.bag.length){const ids=ESSAY.map((x,i)=>i).filter(i=>!UI.ef||ESSAY[i].k===UI.ef);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}if(ids.length>1&&ids[ids.length-1]===UI.eq)ids.unshift(ids.pop());UI.bag=ids}
