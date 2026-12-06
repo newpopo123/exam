@@ -262,6 +262,8 @@ details.sc>summary .sl b{color:var(--ink)}
 .mst{font-size:14px;font-weight:700;margin-top:8px;padding:8px 11px;border-radius:10px;border:1px dashed var(--line)}
 .sched{font-size:15px}.sched td{white-space:normal}
 .eq{margin-top:12px;border:1.5px solid var(--line);border-radius:14px;padding:14px}
+.eno{display:inline-block;font-size:13px;font-weight:900;border-radius:8px;padding:2px 9px;background:var(--ink);color:var(--card);margin:0 6px 10px 0}
+.qno{display:flex;gap:8px;margin-top:8px}.qno input{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;padding:0 12px}.qno .btn{min-height:44px;white-space:nowrap}
 .etag{display:inline-block;font-size:13px;font-weight:800;border-radius:8px;padding:2px 9px;background:#fbbf24;color:#10131c;margin-bottom:10px}
 .emat{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.75}
 .emat ul{margin:0;padding-left:1.2em}.emat li{margin:3px 0}
@@ -326,7 +328,7 @@ details.sc>summary .sl b{color:var(--ink)}
     <textarea id="bkIn" placeholder="把備份碼貼在這裡"></textarea>
     <div class="bb"><button class="btn pri" data-a="imp">匯入（會取代目前所有資料）</button></div>
   </details>
-  <p>© 2026 tako｜會考讀書計畫 v1.8｜搭配 <a href="https://newpopo123.github.io/exam/">升學職業導覽</a> 使用</p>
+  <p>© 2026 tako｜會考讀書計畫 v1.9｜搭配 <a href="https://newpopo123.github.io/exam/">升學職業導覽</a> 使用</p>
 </footer>
 </div>
 <div class="toast" id="toast"></div>
@@ -731,7 +733,7 @@ async function askAI(){const e=ESSAY[UI.eq],t=(UI.ans||'').trim();if(!SAMPLE||!t
  catch(err){UI.ai={err:err&&err.code==='rate_limited'?'用太多次了，等一下再試。':'現在沒辦法請 Claude 判斷。'}}
  renderEssay()}
 function shareText(){const e=ESSAY[UI.eq],a=(UI.ans||'').trim(),j=judge(e,a),d=new Date();
- return `📝 作文審題｜${P().name||'考生'}｜${d.getMonth()+1}/${d.getDate()}\n\n【題目】${EK[e.k]}\n${essayMat(e)}\n👉 ${e.task}\n\n【回答】\n${a}\n\n【切題檢查】${j.lv}\n${j.ck.join('\n')}${j.tip.length?'\n'+j.tip.join(' '):''}`}
+ return `📝 作文審題｜${P().name||'考生'}｜${d.getMonth()+1}/${d.getDate()}\n\n【題目】第 ${UI.eq+1} 題｜${EK[e.k]}\n${essayMat(e)}${e.k==='圖'?`\n（看圖：到網頁輸入題號 ${UI.eq+1}）`:''}\n👉 ${e.task}\n\n【回答】\n${a}\n\n【切題檢查】${j.lv}\n${j.ck.join('\n')}${j.tip.length?'\n'+j.tip.join(' '):''}`}
 function lineHref(){return UI.eq==null||!(UI.ans||'').trim()?'https://line.me/R/share':'https://line.me/R/share?text='+encodeURIComponent(shareText())}
 function syncLine(){const a=document.querySelector('a.line');if(a)a.href=lineHref()}
 document.addEventListener('click',e=>{const a=e.target.closest('a.line');if(!a)return;const t=$('eans');UI.ans=t?t.value:UI.ans||'';
@@ -748,14 +750,15 @@ function renderEssay(){const e=UI.eq==null?null:ESSAY[UI.eq];let m='';
  $('essay').innerHTML=`<h3>作文出題機</h3><div class="sub">每週審題 3 次，每 2 週寫一篇。</div>
   <div class="chips ef">${EF.map(([k,n])=>`<button class="chip${(UI.ef||'')===k?' on':''}" data-a="ef" data-v="${k}">${n} ${k?ESSAY.filter(x=>x.k===k).length:ESSAY.length}</button>`).join('')}</div>
   <button class="btn pri" style="width:100%;min-height:48px;font-size:17px;margin-top:10px" data-a="essay">${e?'換一題':'出一題'}</button>
-  ${e?`<div class="enote" style="text-align:center">這一輪還有 ${(UI.bag||[]).length} 題沒出過</div>`:''}
-  ${e?`<div class="eq"><span class="etag">${EK[e.k]}</span><div class="emat">${m}</div><div class="etask">${e.task}</div><div class="enote">※ 不必訂題目　※ 不可使用詩歌體</div>
+  <div class="qno"><input id="qno" type="number" inputmode="numeric" min="1" max="${ESSAY.length}" placeholder="輸入題號 1～${ESSAY.length}"><button class="btn" data-a="qgo">找題</button></div>
+  ${e&&UI.bag?`<div class="enote" style="text-align:center">這一輪還有 ${(UI.bag||[]).length} 題沒出過</div>`:''}
+  ${e?`<div class="eq"><span class="eno">第 ${UI.eq+1} 題</span><span class="etag">${EK[e.k]}</span><div class="emat">${m}</div><div class="etask">${e.task}</div><div class="enote">※ 不必訂題目　※ 不可使用詩歌體</div>
   <details><summary>破題提示</summary>${e.hint||HINT0[e.k]}</details>
   <label class="elab" for="eans">這題要你寫什麼？用自己的話寫下來（或寫第一段）</label>
   <textarea id="eans" data-i="eans" rows="4" placeholder="例：這題要我……">${esc(UI.ans||'')}</textarea>
   <div class="eb"><button class="btn pri" data-a="echk">檢查切題</button>${SAMPLE?`<button class="btn" data-a="eai"${UI.ai&&UI.ai.busy?' disabled':''}>${UI.ai&&UI.ai.busy?'Claude 想一下…':'請 Claude 判斷'}</button>`:''}</div>
   ${UI.chk?`<div class="eres"><div class="elv" style="color:${UI.chk.c}">${UI.chk.lv}</div><ul>${UI.chk.ck.map(x=>`<li>${x}</li>`).join('')}</ul>${UI.chk.tip.map(x=>`<p>💡 ${x}</p>`).join('')}<p class="enote">電腦看關鍵詞判斷，只能參考。</p></div>`:''}
-  <a class="line" href="${lineHref()}" target="_blank" rel="noopener">用 LINE 傳給爸媽</a>
+  <a class="line" href="${lineHref()}" target="_blank" rel="noopener">傳 LINE 出去</a>
   <button class="lnk" data-a="ecopy">沒有 LINE？複製文字</button>
   ${UI.ai&&!UI.ai.busy?(UI.ai.err?`<div class="eres"><p>${UI.ai.err}</p></div>`:`<div class="eres"><div class="enote">Claude 的判斷</div><div class="elv">${esc(UI.ai.lv)}</div><p>${esc(UI.ai.r)}</p>${UI.ai.tip?`<p>💡 ${esc(UI.ai.tip)}</p>`:''}</div>`):''}</div>`:''}
   <p class="note">審題 3 步：① 圈出要寫什麼　② 想第一段怎麼破題　③ 想兩個例子</p>`}
@@ -823,10 +826,11 @@ function changed(scope){save();if(scope==='time'){renderTimeOut();renderPlan();}
 const clampN=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 const A={
  ratio(b){P().ratio=+b.dataset.v;changed('time')},
+ qgo(){const n=parseInt(($('qno')||{}).value,10);if(!(n>=1&&n<=ESSAY.length)){toast('題號要 1～'+ESSAY.length);return}UI.eq=n-1;if(UI.bag)UI.bag=UI.bag.filter(i=>i!==n-1);UI.ans='';UI.chk=null;UI.ai=null;renderEssay();const q=document.querySelector('#essay .eq');if(q)q.scrollIntoView({block:'start',behavior:'smooth'})},
  essay(){if(!UI.bag||!UI.bag.length){const ids=ESSAY.map((x,i)=>i).filter(i=>!UI.ef||ESSAY[i].k===UI.ef);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}if(ids.length>1&&ids[ids.length-1]===UI.eq)ids.unshift(ids.pop());UI.bag=ids}
   UI.eq=UI.bag.pop();UI.ans='';UI.chk=null;UI.ai=null;renderEssay()},
  ef(b){UI.ef=b.dataset.v;UI.bag=null;A.essay()},
- ecopy(){const t=$('eans');UI.ans=t?t.value:'';if(!UI.ans.trim()){toast('先寫下你的答案');return}const s=shareText();try{navigator.clipboard.writeText(s).then(()=>toast('已複製，貼到聊天軟體傳給爸媽'),()=>toast('複製失敗，請手動複製答案'))}catch(e){toast('複製失敗，請手動複製答案')}},
+ ecopy(){const t=$('eans');UI.ans=t?t.value:'';if(!UI.ans.trim()){toast('先寫下你的答案');return}const s=shareText();try{navigator.clipboard.writeText(s).then(()=>toast('已複製，貼到聊天軟體傳出去'),()=>toast('複製失敗，請手動複製答案'))}catch(e){toast('複製失敗，請手動複製答案')}},
  echk(){const v=$('eans').value;UI.ans=v;UI.chk=judge(ESSAY[UI.eq],v);UI.ai=null;renderEssay()},
  eai(){UI.ans=$('eans').value;UI.chk=null;askAI()},
  brush(b){const v=b.dataset.v;UI.brush=v==='k'?'k'+UI.kSub:v;renderBrushes()},
@@ -861,6 +865,7 @@ document.addEventListener('change',e=>{const el=e.target,i=el.dataset.i,p=P();if
  else if(i==='fix'){const o=p.items[el.dataset.id]||(p.items[el.dataset.id]={});o.fx=el.checked?1:0;save();renderPlan()}
  else if(i==='wr'){p.wr=el.value;save();renderGoal()}
  else if(i==='school'){renderGoal()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qno'){e.preventDefault();A.qgo()}});
 window.addEventListener('hashchange',()=>{view();window.scrollTo(0,0)});
 renderAll();
 }
