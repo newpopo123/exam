@@ -274,6 +274,12 @@ details.sc>summary .sl b{color:var(--ink)}
 .dlg p{margin:4px 0}.dlg b{display:inline-block;min-width:3em}
 .etask{margin-top:12px;font-size:16px;font-weight:700;line-height:1.6}
 .enote{margin-top:8px;font-size:13px;color:var(--dim)}
+.elab{display:block;margin-top:14px;font-size:15px;font-weight:800}
+#eans{width:100%;margin-top:6px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;line-height:1.6;padding:9px 11px;resize:vertical}
+.eb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.eb .btn{flex:1 1 140px}
+.eres{margin-top:10px;border-radius:12px;background:var(--soft);padding:10px 14px;font-size:15px}
+.eres ul{margin:4px 0;padding-left:1.1em;list-style:none}.eres li{margin:3px 0}.eres p{margin:4px 0}
+.elv{font-size:22px;font-weight:900}
 .eq details{margin-top:8px;font-size:14px}.eq summary{cursor:pointer;font-weight:700;color:var(--acc);min-height:36px;display:flex;align-items:center}
 .foot{font-size:13px;color:var(--dim);margin:20px 0}
 .foot details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:10px 0}
@@ -317,7 +323,7 @@ details.sc>summary .sl b{color:var(--ink)}
     <textarea id="bkIn" placeholder="把備份碼貼在這裡"></textarea>
     <div class="bb"><button class="btn pri" data-a="imp">匯入（會取代目前所有資料）</button></div>
   </details>
-  <p>© 2026 tako｜會考讀書計畫 v1.4｜搭配 <a href="https://newpopo123.github.io/exam/">升學職業導覽</a> 使用</p>
+  <p>© 2026 tako｜會考讀書計畫 v1.5｜搭配 <a href="https://newpopo123.github.io/exam/">升學職業導覽</a> 使用</p>
 </footer>
 </div>
 <div class="toast" id="toast"></div>
@@ -569,28 +575,51 @@ const PIC={
  relay:`<svg viewBox="0 0 320 180" role="img" aria-label="兩個跑者交接力棒"><rect width="320" height="180" fill="#e0f2fe"/><rect y="104" width="320" height="76" fill="#ef8a62"/>${[118,140,162].map(y=>`<line x1="0" y1="${y}" x2="320" y2="${y-6}" stroke="#fff" stroke-width="2.5" opacity=".85"/>`).join('')}<g stroke="#1e3a8a" stroke-width="6" stroke-linecap="round" fill="none"><path d="M108 78 L118 112 M118 112 L104 140 M118 112 L134 136 M110 88 L140 96 M110 88 L94 104"/></g><circle cx="104" cy="66" r="11" fill="#1e3a8a"/><g stroke="#be123c" stroke-width="6" stroke-linecap="round" fill="none"><path d="M196 78 L190 112 M190 112 L176 136 M190 112 L206 140 M194 90 L168 96 M194 90 L214 104"/></g><circle cx="200" cy="66" r="11" fill="#be123c"/><rect x="146" y="90" width="20" height="8" rx="3" fill="#facc15" transform="rotate(-8 156 94)"/></svg>`
 };
 const ESSAY=[
- {k:'表',t:'國中生假日最常做的事',ch:[['滑手機、上網',41],['補習、寫作業',22],['運動',14],['睡覺',12],['和家人出門',7],['閱讀',4]],task:'請說明你從圖中看到什麼，再結合自身經驗或見聞，寫下你對「怎麼過假日」的感受或想法。',hint:'挑一個讓你有感覺的數字，說它讓你想到什麼。'},
- {k:'表',t:'國中生最想學會的一件事',ch:[['做菜',26],['一種樂器',21],['寫程式',18],['游泳',15],['一種外語',12],['理財',8]],task:'請說明你對圖表的理解，並寫下你最想學會什麼、為什麼，打算怎麼開始。',hint:'第一段先說圖表裡你注意到的事，再帶出自己的選擇。'},
- {k:'表',t:'國中生壓力最大的來源',ch:[['考試成績',46],['未來方向',19],['同學關係',14],['家人期待',13],['外表',8]],task:'請說明你對圖表的理解，結合自身經驗或見聞，寫下你面對壓力的感受與方法。',hint:'不用每一項都講，挑一項和你最有關的。'},
- {k:'題',it:['震驚！他每天只做一件事，成績直接起飛','不看會後悔！老師不會告訴你的 5 個秘密','99% 的人都用錯了！你也是嗎？','最後一天！錯過再等一年'],task:'你看過類似的標題嗎？請分析它們為什麼這樣寫、想吸引誰，並寫下你的看法。',hint:'先說這些標題的共同點，再說你被吸引（或沒被吸引）的經驗。'},
- {k:'題',it:['網紅都在用！','限量 100 組，手慢無','同學都有了，你還沒有？','買一送一，只到今天'],task:'這些文案想讓人產生什麼心情？請結合自身經驗，寫下你對「買東西」的想法。',hint:'想一次你「本來不想買，最後買了」的經驗。'},
- {k:'題',it:['按讚破千就公布答案','分享這篇，好運會降臨','留言 +1 抽獎','你有 32 位朋友按了讚'],task:'這些貼文想要大家做什麼？請結合自身經驗或見聞，寫下你對「被看見」的感受或想法。',hint:'第一段說這些貼文在「要」什麼，第二段說你自己。'},
- {k:'圖',pic:'road',wd:['選擇','猶豫','勇氣','後悔','方向','陪伴'],task:'請從六個詞語中選一個，結合圖片與自身經驗或見聞，寫下你的感受或想法。',hint:'選你最有故事的那個詞，第一段就說這個詞在圖裡是什麼。'},
- {k:'圖',pic:'sprout',wd:['縫隙','等待','堅持','限制','陽光','成長'],task:'請從六個詞語中選一個，結合圖片與自身經驗或見聞，寫下你的感受或想法。',hint:'小草是誰？磚頭是什麼？想清楚再下筆。'},
- {k:'圖',pic:'table',wd:['距離','陪伴','習慣','沉默','連結','改變'],task:'請從六個詞語中選一個，結合圖片與自身經驗或見聞，寫下你的感受或想法。',hint:'寫你家的餐桌，不要只寫圖。'},
- {k:'圖',pic:'relay',wd:['信任','責任','交棒','團隊','失誤','默契'],task:'請從六個詞語中選一個，結合圖片與自身經驗或見聞，寫下你的感受或想法。',hint:'想一次你和別人「交接」的經驗：分組、班級比賽、家事都可以。'},
- {k:'例',t:'一個小改變',it:['每天提早 10 分鐘出門，不再一路跑到學校','睡前把手機放在客廳，早上不再賴床','午餐換跟不同的同學坐，多認識了兩個朋友'],task:'請結合自身經驗或見聞，寫下你做過或想做的一個小改變，以及帶來的感受或想法。',hint:'寫「改變前」和「改變後」的差別。'},
- {k:'例',t:'默默付出的人',it:['每天清晨掃落葉的社區阿伯','放學在路口指揮交通的志工','每節下課默默擦黑板的同學'],task:'請寫下你注意到的一位默默付出的人，以及你的感受或想法。',hint:'不要寫示例裡的人，寫你自己看過的。'},
- {k:'例',t:'想留下來的東西',it:['阿嬤教的滷肉配方','學長姊留下的筆記','老街上重新油漆的招牌'],task:'請寫下一樣你想留下或傳下去的東西，以及原因與感受。',hint:'東西本身不重要，重點是它代表什麼。'},
- {k:'例',t:'慢下來',it:['走路上學，發現路邊開了一排花','和家人吃飯時不看手機','考完試沒有馬上對答案'],task:'請寫下一次你「慢下來」的經驗，以及你的發現或想法。',hint:'寫「平常很快」和「那一次很慢」的對比。'},
- {k:'文',p:'籃球隊的阿哲每天放學多投一百球。比賽那天，他只投進一球——卻是最後一秒的那一球。',task:'這段文字讓你想到什麼？請結合自身經驗或見聞，寫下你對「練習」的感受或想法。',hint:'你有沒有「練很久，只用到一次」的經驗？'},
- {k:'文',p:'有人說：「獨處，是和自己說話的時間。」也有人說：「一個人，好寂寞。」',task:'你比較同意哪一句？請結合自身經驗，寫下你對「獨處」的看法。',hint:'兩句都同意也可以，說清楚什麼時候是哪一種。'},
- {k:'文',p:'現在打開手機，AI 幾秒就能寫好一篇心得。小美說：「那我還要學寫作做什麼？」',task:'你會怎麼回答小美？請結合自身經驗或見聞，寫下你的想法。',hint:'第一段直接回答小美，後面用例子說服她。'},
- {k:'話',d:[['小安','分組報告我都自己做完，比較快，也不會被拖累。'],['小凱','可是老師要的是「一起做」啊。']],task:'你比較認同誰？請結合自身經驗，寫下你對「合作」的看法。',hint:'選一邊站，再承認另一邊也有道理。'},
- {k:'話',d:[['媽媽','你今天滑手機幾個小時了？'],['我','我在查資料，也在跟同學討論作業！']],task:'請結合自身經驗，寫下你對「手機和我」的感受或想法。',hint:'誠實寫，老師看得出來。'},
- {k:'話',d:[['阿凱','輸了就是輸了，有什麼好說的。'],['小芸','可是這次輸，我學到的比贏還多。']],task:'請結合自身經驗或見聞，寫下你對「輸」的感受或想法。',hint:'寫一次你輸掉的經驗，以及後來的改變。'}
+ {k:'表',key:['假日','週末','放假','休假','禮拜六','禮拜天'],t:'國中生假日最常做的事',ch:[['滑手機、上網',41],['補習、寫作業',22],['運動',14],['睡覺',12],['和家人出門',7],['閱讀',4]],task:'請說明你從圖中看到什麼，再結合自身經驗或見聞，寫下你對「怎麼過假日」的感受或想法。',hint:'挑一個讓你有感覺的數字，說它讓你想到什麼。'},
+ {k:'表',key:['學會','想學','學習','技能'],t:'國中生最想學會的一件事',ch:[['做菜',26],['一種樂器',21],['寫程式',18],['游泳',15],['一種外語',12],['理財',8]],task:'請說明你對圖表的理解，並寫下你最想學會什麼、為什麼，打算怎麼開始。',hint:'第一段先說圖表裡你注意到的事，再帶出自己的選擇。'},
+ {k:'表',key:['壓力','緊張','焦慮','煩惱'],t:'國中生壓力最大的來源',ch:[['考試成績',46],['未來方向',19],['同學關係',14],['家人期待',13],['外表',8]],task:'請說明你對圖表的理解，結合自身經驗或見聞，寫下你面對壓力的感受與方法。',hint:'不用每一項都講，挑一項和你最有關的。'},
+ {k:'題',key:['標題'],ctx:['點擊','點進去','震驚','秘密','後悔','騙'],it:['震驚！他每天只做一件事，成績直接起飛','不看會後悔！老師不會告訴你的 5 個秘密','99% 的人都用錯了！你也是嗎？','最後一天！錯過再等一年'],task:'你看過類似的標題嗎？請分析它們為什麼這樣寫、想吸引誰，並寫下你的看法。',hint:'先說這些標題的共同點，再說你被吸引（或沒被吸引）的經驗。'},
+ {k:'題',key:['買','消費','購物','花錢'],ctx:['文案','廣告','限量','網紅','衝動','跟風','錯過','心情'],it:['網紅都在用！','限量 100 組，手慢無','同學都有了，你還沒有？','買一送一，只到今天'],task:'這些文案想讓人產生什麼心情？請結合自身經驗，寫下你對「買東西」的想法。',hint:'想一次你「本來不想買，最後買了」的經驗。'},
+ {k:'題',key:['被看見','按讚','關注','注目','分享'],ctx:['貼文','社群','留言','讚','抽獎','網路'],it:['按讚破千就公布答案','分享這篇，好運會降臨','留言 +1 抽獎','你有 32 位朋友按了讚'],task:'這些貼文想要大家做什麼？請結合自身經驗或見聞，寫下你對「被看見」的感受或想法。',hint:'第一段說這些貼文在「要」什麼，第二段說你自己。'},
+ {k:'圖',pic:'road',ctx:['路','岔','方向','走','旗','前方'],wd:['選擇','猶豫','勇氣','後悔','方向','陪伴'],task:'請從六個詞語中選一個，結合圖片與自身經驗或見聞，寫下你的感受或想法。',hint:'選你最有故事的那個詞，第一段就說這個詞在圖裡是什麼。'},
+ {k:'圖',pic:'sprout',ctx:['草','磚','牆','縫','芽','長出','植物'],wd:['縫隙','等待','堅持','限制','陽光','成長'],task:'請從六個詞語中選一個，結合圖片與自身經驗或見聞，寫下你的感受或想法。',hint:'小草是誰？磚頭是什麼？想清楚再下筆。'},
+ {k:'圖',pic:'table',ctx:['手機','餐桌','吃飯','家人','螢幕'],wd:['距離','陪伴','習慣','沉默','連結','改變'],task:'請從六個詞語中選一個，結合圖片與自身經驗或見聞，寫下你的感受或想法。',hint:'寫你家的餐桌，不要只寫圖。'},
+ {k:'圖',pic:'relay',ctx:['接力','棒','跑','隊友','比賽'],wd:['信任','責任','交棒','團隊','失誤','默契'],task:'請從六個詞語中選一個，結合圖片與自身經驗或見聞，寫下你的感受或想法。',hint:'想一次你和別人「交接」的經驗：分組、班級比賽、家事都可以。'},
+ {k:'例',key:['改變','改掉','調整','習慣'],ctx:['小','開始','以前','後來','不一樣'],t:'一個小改變',it:['每天提早 10 分鐘出門，不再一路跑到學校','睡前把手機放在客廳，早上不再賴床','午餐換跟不同的同學坐，多認識了兩個朋友'],task:'請結合自身經驗或見聞，寫下你做過或想做的一個小改變，以及帶來的感受或想法。',hint:'寫「改變前」和「改變後」的差別。'},
+ {k:'例',key:['付出','默默','幫忙','服務','志工'],ctx:['阿伯','阿姨','同學','老師','注意到','看見'],t:'默默付出的人',it:['每天清晨掃落葉的社區阿伯','放學在路口指揮交通的志工','每節下課默默擦黑板的同學'],task:'請寫下你注意到的一位默默付出的人，以及你的感受或想法。',hint:'不要寫示例裡的人，寫你自己看過的。'},
+ {k:'例',key:['留下','傳下去','傳承','保存','留住'],ctx:['東西','配方','筆記','代表','意義','回憶'],t:'想留下來的東西',it:['阿嬤教的滷肉配方','學長姊留下的筆記','老街上重新油漆的招牌'],task:'請寫下一樣你想留下或傳下去的東西，以及原因與感受。',hint:'東西本身不重要，重點是它代表什麼。'},
+ {k:'例',key:['慢','停下來'],ctx:['發現','注意到','平常','匆忙','快'],t:'慢下來',it:['走路上學，發現路邊開了一排花','和家人吃飯時不看手機','考完試沒有馬上對答案'],task:'請寫下一次你「慢下來」的經驗，以及你的發現或想法。',hint:'寫「平常很快」和「那一次很慢」的對比。'},
+ {k:'文',key:['練習','努力','準備'],ctx:['阿哲','投','一球','一百','累積','堅持'],p:'籃球隊的阿哲每天放學多投一百球。比賽那天，他只投進一球——卻是最後一秒的那一球。',task:'這段文字讓你想到什麼？請結合自身經驗或見聞，寫下你對「練習」的感受或想法。',hint:'你有沒有「練很久，只用到一次」的經驗？'},
+ {k:'文',key:['獨處','一個人','孤單','寂寞'],ctx:['說話','同意','安靜'],p:'有人說：「獨處，是和自己說話的時間。」也有人說：「一個人，好寂寞。」',task:'你比較同意哪一句？請結合自身經驗，寫下你對「獨處」的看法。',hint:'兩句都同意也可以，說清楚什麼時候是哪一種。'},
+ {k:'文',key:['寫作','寫文章','學寫','作文'],ctx:['AI','人工智慧','小美','機器','電腦'],p:'現在打開手機，AI 幾秒就能寫好一篇心得。小美說：「那我還要學寫作做什麼？」',task:'你會怎麼回答小美？請結合自身經驗或見聞，寫下你的想法。',hint:'第一段直接回答小美，後面用例子說服她。'},
+ {k:'話',key:['合作','團隊','分工','一起'],ctx:['小安','小凱','報告','分組'],d:[['小安','分組報告我都自己做完，比較快，也不會被拖累。'],['小凱','可是老師要的是「一起做」啊。']],task:'你比較認同誰？請結合自身經驗，寫下你對「合作」的看法。',hint:'選一邊站，再承認另一邊也有道理。'},
+ {k:'話',key:['手機'],ctx:['媽媽','滑','時間','查資料','網路'],d:[['媽媽','你今天滑手機幾個小時了？'],['我','我在查資料，也在跟同學討論作業！']],task:'請結合自身經驗，寫下你對「手機和我」的感受或想法。',hint:'誠實寫，老師看得出來。'},
+ {k:'話',key:['輸','失敗'],ctx:['阿凱','小芸','學到','比賽','贏'],d:[['阿凱','輸了就是輸了，有什麼好說的。'],['小芸','可是這次輸，我學到的比贏還多。']],task:'請結合自身經驗或見聞，寫下你對「輸」的感受或想法。',hint:'寫一次你輸掉的經驗，以及後來的改變。'}
 ];
 const EK={表:'圖表題（像 112 年）',題:'標題題（像 113 年）',圖:'圖片＋詞語（像 114 年）',例:'示例題（像 115 年）',文:'短文題',話:'對話題'};
+const EXP=['經驗','經歷','自己','有一次','曾經','見聞','生活','我的','我家','那次','那天'],FEEL=['感受','想法','看法','覺得','認為','體會','學到','明白','發現','希望','感覺'],SIM=['像','彷彿','好像','如同','好比','猶如'];
+const CTX0={表:['圖','表','數據','比例','%','％','百分','最多','最少','統計','調查','一半'],題:['標題','文案','貼文','吸引','好奇','誇張','聳動','注意'],圖:['圖'],例:['示例','例子'],文:['短文','這段','這句'],話:['對話']};
+const MAT={表:'圖表',題:'標題',圖:'圖片',例:'示例',文:'短文',話:'對話'};
+function essayText(e){let m='';if(e.k==='表')m=`${e.t}：${e.ch.map(([a,v])=>a+v+'%').join('、')}`;else if(e.k==='題')m='標題：'+e.it.join('、');
+ else if(e.k==='圖')m=`圖片：${(PIC[e.pic].match(/aria-label="([^"]+)"/)||['',''])[1]}。詞語：${e.wd.join('、')}`;else if(e.k==='例')m=`${e.t}。${e.it.join('；')}`;
+ else if(e.k==='文')m=e.p;else m=e.d.map(([a,b])=>a+'：'+b).join(' ');return m+'。'+e.task}
+function lcs(a,b){let best=0,prev=new Array(b.length+1).fill(0);for(let i=1;i<=a.length;i++){const cur=new Array(b.length+1).fill(0);for(let j=1;j<=b.length;j++)if(a[i-1]===b[j-1]){cur[j]=prev[j-1]+1;if(cur[j]>best)best=cur[j]}prev=cur}return best}
+function judge(e,txt){const t=txt.replace(/\s/g,''),has=a=>a.find(w=>t.includes(w));
+ if(t.length<12)return{lv:'再多寫一點',c:'var(--dim)',ck:[],tip:['至少寫一兩句：這題要你寫什麼？']};
+ const key=e.key||e.wd,k=e.k==='圖'?key.filter(w=>t.includes(w)).sort((a,b)=>t.indexOf(a)-t.indexOf(b))[0]:has(key),cx=has([...(e.ctx||[]),...CTX0[e.k],...(e.ch?e.ch.map(x=>x[0]):[])]),ex=has(EXP),fe=has(FEEL),cp=lcs(t,essayText(e).replace(/\s/g,''))>=15,sim=SIM.reduce((n,w)=>n+t.split(w).length-1,0);
+ const ck=[e.k==='圖'?(k?`✓ 選了「${k}」`:'✗ 還沒選詞語（六個選一個）'):(k?`✓ 抓到重點「${k}」`:`✗ 沒提到重點：這題在問「${key[0]}」`),
+  cx?`✓ 有連到題目的${MAT[e.k]}`:`✗ 沒提到題目的${MAT[e.k]}`,ex?'✓ 有自己的經驗':'✗ 要結合自己的經驗或見聞',fe?'✓ 有感受或想法':'✗ 最後要說出感受或想法'];
+ const tip=[];if(cp)tip.push('不要抄題目，用自己的話說。');if(sim>=2)tip.push('譬喻少用，直接說清楚。');
+ const pts=(k?2:0)+(cx?1:0)+(ex?1:0)+(fe?1:0),lv=cp?'像在抄題目':!k?(cx&&(ex||fe)?'有點偏':'離題'):pts>=4?'切題':'有點偏';
+ return{lv,c:lv==='切題'?'var(--good)':lv==='有點偏'?'var(--warn)':'var(--bad)',ck,tip}}
+let SAMPLE=null;
+if(window.claude&&typeof claude.use==='function')claude.use('sample').then(sm=>{if(sm){SAMPLE=sm;if(UI.eq!=null)renderEssay()}}).catch(()=>{});
+async function askAI(){const e=ESSAY[UI.eq],t=(UI.ans||'').trim();if(!SAMPLE||!t||UI.ai&&UI.ai.busy)return;UI.ai={busy:1};renderEssay();
+ const q=`你是國中會考寫作老師。下面是一題會考風格的寫作題，和一位國三學生寫的「題意理解」（他覺得這題要寫什麼，或他寫的第一段）。請判斷切題程度，用國中生看得懂的短句。只回 JSON，不要其他文字：{"level":"切題、有點偏、離題 三選一","reason":"30 字內","tip":"30 字內的一個具體建議"}\n\n【題目】${essayText(e)}\n\n【學生寫的】${t}`;
+ try{let v;try{v=await SAMPLE.json(q)}catch(x){if(x&&(x.code==='not_granted'||x.code==='rate_limited'))throw x;const r=await SAMPLE(q);v=JSON.parse(((r&&r.text)||'').match(/\{[\s\S]*\}/)[0])}
+  UI.ai={lv:String(v.level||''),r:String(v.reason||''),tip:String(v.tip||'')}}
+ catch(err){UI.ai={err:err&&err.code==='rate_limited'?'用太多次了，等一下再試。':'現在沒辦法請 Claude 判斷。'}}
+ renderEssay()}
 function renderEssay(){const e=UI.eq==null?null:ESSAY[UI.eq];let m='';
  if(e){if(e.k==='表'){const mx=Math.max(...e.ch.map(x=>x[1]));m=`<div class="ct">${e.t}（%）</div><div class="ch">${e.ch.map(([a,v])=>`<div><span style="text-align:left">${a}</span><i style="width:${Math.round(v/mx*100)}%"></i><span>${v}</span></div>`).join('')}</div><div class="enote">練習用資料，不是真的統計。</div>`}
   else if(e.k==='題')m=`<ul>${e.it.map(x=>`<li>「${x}」</li>`).join('')}</ul>`;
@@ -601,7 +630,12 @@ function renderEssay(){const e=UI.eq==null?null:ESSAY[UI.eq];let m='';
  $('essay').innerHTML=`<h3>作文出題機</h3><div class="sub">每週審題 3 次，每 2 週寫一篇。</div>
   <button class="btn pri" style="width:100%;min-height:48px;font-size:17px" data-a="essay">${e?'換一題':'出一題'}</button>
   ${e?`<div class="eq"><span class="etag">${EK[e.k]}</span><div class="emat">${m}</div><div class="etask">${e.task}</div><div class="enote">※ 不必訂題目　※ 不可使用詩歌體</div>
-  <details><summary>破題提示</summary>${e.hint}</details></div>`:''}
+  <details><summary>破題提示</summary>${e.hint}</details>
+  <label class="elab" for="eans">這題要你寫什麼？用自己的話寫下來（或寫第一段）</label>
+  <textarea id="eans" data-i="eans" rows="4" placeholder="例：這題要我……">${esc(UI.ans||'')}</textarea>
+  <div class="eb"><button class="btn pri" data-a="echk">檢查切題</button>${SAMPLE?`<button class="btn" data-a="eai"${UI.ai&&UI.ai.busy?' disabled':''}>${UI.ai&&UI.ai.busy?'Claude 想一下…':'請 Claude 判斷'}</button>`:''}</div>
+  ${UI.chk?`<div class="eres"><div class="elv" style="color:${UI.chk.c}">${UI.chk.lv}</div><ul>${UI.chk.ck.map(x=>`<li>${x}</li>`).join('')}</ul>${UI.chk.tip.map(x=>`<p>💡 ${x}</p>`).join('')}<p class="enote">電腦看關鍵詞判斷，只能參考。</p></div>`:''}
+  ${UI.ai&&!UI.ai.busy?(UI.ai.err?`<div class="eres"><p>${UI.ai.err}</p></div>`:`<div class="eres"><div class="enote">Claude 的判斷</div><div class="elv">${esc(UI.ai.lv)}</div><p>${esc(UI.ai.r)}</p>${UI.ai.tip?`<p>💡 ${esc(UI.ai.tip)}</p>`:''}</div>`):''}</div>`:''}
   <p class="note">審題 3 步：① 圈出要寫什麼　② 想第一段怎麼破題　③ 想兩個例子</p>`}
 function renderGoal(){const p=P(),gs=SUBS.map(s=>p.goal[s]),ns=SUBS.map(s=>lvNow(p,s));
  const cnt=a=>['A','B','C'].map(l=>{const c=a.filter(x=>x===l).length;return c?c+l:''}).join('');
@@ -667,7 +701,9 @@ function changed(scope){save();if(scope==='time'){renderTimeOut();renderPlan();}
 const clampN=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 const A={
  ratio(b){P().ratio=+b.dataset.v;changed('time')},
- essay(){let i;do{i=Math.floor(Math.random()*ESSAY.length)}while(ESSAY.length>1&&i===UI.eq);UI.eq=i;renderEssay()},
+ essay(){let i;do{i=Math.floor(Math.random()*ESSAY.length)}while(ESSAY.length>1&&i===UI.eq);UI.eq=i;UI.ans='';UI.chk=null;UI.ai=null;renderEssay()},
+ echk(){const v=$('eans').value;UI.ans=v;UI.chk=judge(ESSAY[UI.eq],v);UI.ai=null;renderEssay()},
+ eai(){UI.ans=$('eans').value;UI.chk=null;askAI()},
  brush(b){const v=b.dataset.v;UI.brush=v==='k'?'k'+UI.kSub:v;renderBrushes()},
  drag(){UI.drag=!UI.drag;renderGrid()},
  rstWk(){if(!UI.rst){UI.rst=true;renderGrid();return}UI.rst=false;P().wk=defWeek();save();renderGrid();renderTimeOut();renderPlan();toast('已恢復預設作息')},
@@ -691,7 +727,8 @@ const A={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]){e.preventDefault();A[b.dataset.a](b)}});
 document.addEventListener('input',e=>{const el=e.target,i=el.dataset.i,p=P();if(!i)return;
- if(i==='note'){const o=p.items[el.dataset.id]||(p.items[el.dataset.id]={});o.note=el.value;save()}
+ if(i==='eans'){UI.ans=el.value}
+ else if(i==='note'){const o=p.items[el.dataset.id]||(p.items[el.dataset.id]={});o.note=el.value;save()}
  else if(i==='school'){p.school=el.value;save()}
  else if(i==='pname'){p.name=el.value;save();document.querySelectorAll('.pc.on').forEach(x=>x.textContent=el.value||'未命名')}});
 document.addEventListener('change',e=>{const el=e.target,i=el.dataset.i,p=P();if(!i)return;
